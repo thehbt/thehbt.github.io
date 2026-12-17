@@ -1,0 +1,1692 @@
+{
+ "version": 2,
+ "catalog": {
+  "categories": [
+   {
+    "id": "desserts",
+    "name": {
+     "ar": "الحلويات",
+     "en": "Desserts"
+    },
+    "visible": true
+   },
+   {
+    "id": "cold",
+    "name": {
+     "ar": "المشروبات الباردة",
+     "en": "Cold drinks"
+    },
+    "visible": true
+   },
+   {
+    "id": "hot",
+    "name": {
+     "ar": "المشروبات الساخنة",
+     "en": "Hot drinks"
+    },
+    "visible": true
+   },
+   {
+    "id": "icecream",
+    "name": {
+     "ar": "الآيسكريم",
+     "en": "Ice cream"
+    },
+    "visible": false
+   },
+   {
+    "id": "combos",
+    "name": {
+     "ar": "الكومبو",
+     "en": "Combos"
+    },
+    "visible": false
+   }
+  ],
+  "groups": [
+   {
+    "id": "sauce",
+    "name": {
+     "ar": "اختر الصوص",
+     "en": "Choose your sauce"
+    },
+    "min": 1,
+    "max": 4,
+    "options": [
+     {
+      "id": "nutella",
+      "name": {
+       "ar": "نوتيلا",
+       "en": "Nutella"
+      },
+      "price": 5,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "lotus",
+      "name": {
+       "ar": "لوتس",
+       "en": "Lotus"
+      },
+      "price": 4,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "pistachio",
+      "name": {
+       "ar": "بستاشيو",
+       "en": "Pistachio"
+      },
+      "price": 6,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "belgian",
+      "name": {
+       "ar": "شوكولاتة بلجيكية",
+       "en": "Belgian chocolate"
+      },
+      "price": 6,
+      "cal": null,
+      "visible": true
+     }
+    ]
+   },
+   {
+    "id": "sauce_opt",
+    "name": {
+     "ar": "صوص إضافي (اختياري)",
+     "en": "Extra sauce (optional)"
+    },
+    "min": 0,
+    "max": 4,
+    "options": [
+     {
+      "id": "nutella",
+      "name": {
+       "ar": "نوتيلا",
+       "en": "Nutella"
+      },
+      "price": 5,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "lotus",
+      "name": {
+       "ar": "لوتس",
+       "en": "Lotus"
+      },
+      "price": 4,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "pistachio",
+      "name": {
+       "ar": "بستاشيو",
+       "en": "Pistachio"
+      },
+      "price": 6,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "belgian",
+      "name": {
+       "ar": "شوكولاتة بلجيكية",
+       "en": "Belgian chocolate"
+      },
+      "price": 6,
+      "cal": null,
+      "visible": true
+     }
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "flan",
+    "cat": "desserts",
+    "name": {
+     "ar": "كريم كراميل اسباني",
+     "en": "Spanish crème caramel"
+    },
+    "desc": {
+     "ar": "كريم كراميل بالطريقة الإسبانية",
+     "en": "Spanish-style crème caramel"
+    },
+    "price": 23,
+    "cal": 438,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "creme-caramel",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "souffle",
+    "cat": "desserts",
+    "name": {
+     "ar": "سوفليه",
+     "en": "Chocolate soufflé"
+    },
+    "desc": {
+     "ar": "سوفليه الشوكولاتة الغني بالشوكولاتة الفاخرة",
+     "en": "Rich chocolate soufflé made with premium chocolate"
+    },
+    "price": 18,
+    "cal": 247,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "souffle",
+    "review": "السعرات المسجلة سابقاً غالباً لكل 100 جرام، راجعها بوزن الطبق",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "cheese",
+    "cat": "desserts",
+    "name": {
+     "ar": "تشيز كيك بيري",
+     "en": "Berry cheesecake"
+    },
+    "desc": {
+     "ar": "تشيز كيك مع طبقة من التوت والفواكه الحمراء الطازجة فوق قاعدة من البسكويت المطحون والزبدة",
+     "en": "Cheesecake topped with berries and fresh red fruit on a buttery biscuit base"
+    },
+    "price": 28,
+    "cal": 541,
+    "caffeine": null,
+    "allergens": [
+     "milk",
+     "eggs",
+     "gluten"
+    ],
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "berry-cheesecake",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "price": 34
+     }
+    }
+   },
+   {
+    "id": "choco",
+    "cat": "desserts",
+    "name": {
+     "ar": "شوكو ديب",
+     "en": "Choco dip"
+    },
+    "desc": {
+     "ar": "طبقات من الشوكولاتة المختلفة مع الكريمة وقطع الشوكولاتة البلجيكية",
+     "en": "Layers of chocolate and cream with Belgian chocolate pieces"
+    },
+    "price": 34,
+    "cal": 466,
+    "caffeine": null,
+    "allergens": [
+     "milk",
+     "eggs",
+     "gluten"
+    ],
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [
+     "best"
+    ],
+    "highSalt": false,
+    "img": "choco-dip",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "roll",
+    "cat": "desserts",
+    "name": {
+     "ar": "كريب رول",
+     "en": "Crêpe rolls"
+    },
+    "desc": {
+     "ar": "لفائف الكريب الهشة مع اختيارك من الصوصات",
+     "en": "Light crêpe rolls with your choice of sauce"
+    },
+    "price": 21,
+    "cal": 329,
+    "caffeine": null,
+    "allergens": [
+     "milk",
+     "eggs",
+     "nuts",
+     "gluten",
+     "soy"
+    ],
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [
+     "sauce"
+    ],
+    "badges": [],
+    "highSalt": false,
+    "img": "crepe-roll",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "waffle",
+    "cat": "desserts",
+    "name": {
+     "ar": "وافل",
+     "en": "Waffle"
+    },
+    "desc": {
+     "ar": "فطائر سميكة ومقرمشة من العجينة المخمرة، تقدم مع مجموعة من الإضافات مثل الشوكولاتة",
+     "en": "Thick, crispy waffle served with toppings such as chocolate"
+    },
+    "price": 18,
+    "cal": 329,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [
+     "sauce"
+    ],
+    "badges": [],
+    "highSalt": false,
+    "img": "waffle",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "mini",
+    "cat": "desserts",
+    "name": {
+     "ar": "ميني بان كيك",
+     "en": "Mini pancakes"
+    },
+    "desc": {
+     "ar": "12 حبة من البان كيك الصغير مع اختيارك من الصوصات",
+     "en": "12 bite-size pancakes with your choice of sauce"
+    },
+    "price": 19,
+    "cal": 283,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [
+     "sauce"
+    ],
+    "badges": [],
+    "highSalt": false,
+    "img": "mini-pancake",
+    "review": "السعرات المسجلة سابقاً غالباً لكل 100 جرام، راجعها بوزن الطبق",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "fett",
+    "cat": "desserts",
+    "name": {
+     "ar": "فوتشيني كريب",
+     "en": "Fettuccine crêpe"
+    },
+    "desc": {
+     "ar": "الكريب الفرنسي المقطع مع اختيارك من الصوصات",
+     "en": "Sliced French crêpe with your choice of sauce"
+    },
+    "price": 18,
+    "cal": 334,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [
+     "sauce"
+    ],
+    "badges": [],
+    "highSalt": false,
+    "img": "fettuccine-crepe",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "ftoast",
+    "cat": "desserts",
+    "name": {
+     "ar": "فرنش توست",
+     "en": "French toast"
+    },
+    "desc": {
+     "ar": "شرائح توست محمصة مغطاة بالبيض والحليب والسكر، تقدم مع شراب القيقب أو اختيارك من الصوصات",
+     "en": "Toasted bread coated in egg, milk and sugar, served with maple syrup or your choice of sauce"
+    },
+    "price": 32,
+    "cal": 387,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [
+     "sauce_opt"
+    ],
+    "badges": [],
+    "highSalt": false,
+    "img": "french-toast",
+    "review": "السعر من أغسطس، تأكد منه",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "price": 28
+     }
+    }
+   },
+   {
+    "id": "nut",
+    "cat": "desserts",
+    "name": {
+     "ar": "نوتيلا كوكيز",
+     "en": "Nutella cookie"
+    },
+    "desc": {
+     "ar": "كوكيز محشوة بالنوتيلا، قرمشة من برا وطراوة من جوا",
+     "en": "Nutella-filled cookie, crisp outside and soft inside"
+    },
+    "price": 8,
+    "cal": 260,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "nutella-cookies",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    },
+    "review": "مو ظاهر في هنقرستيشن حالياً، تأكد من السعر قبل الإظهار"
+   },
+   {
+    "id": "pist",
+    "cat": "desserts",
+    "name": {
+     "ar": "بستاشيو كوكيز",
+     "en": "Pistachio cookies"
+    },
+    "desc": {
+     "ar": "8 حبات من الكوكيز الغني بالبستاشيو",
+     "en": "8 pistachio-rich cookies"
+    },
+    "price": 28,
+    "cal": 451,
+    "caffeine": null,
+    "allergens": [
+     "nuts",
+     "eggs",
+     "gluten"
+    ],
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "pistachio-cookies",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "chewy",
+    "cat": "desserts",
+    "name": {
+     "ar": "تشوي كوكيز",
+     "en": "Chewy cookie"
+    },
+    "desc": {
+     "ar": "حبة واحدة من الكوكيز تشوي الخاص بنا",
+     "en": "One of our chewy cookies"
+    },
+    "price": 7,
+    "cal": 283,
+    "caffeine": null,
+    "allergens": [
+     "milk",
+     "eggs",
+     "nuts"
+    ],
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "chewy-cookies",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "banana",
+    "cat": "desserts",
+    "name": {
+     "ar": "بنانا بودنغ",
+     "en": "Banana pudding"
+    },
+    "desc": {
+     "ar": "",
+     "en": ""
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "banana-pudding",
+    "review": "حط السعر والوصف والسعرات قبل الإظهار",
+    "avail": {
+     "thehbt": {
+      "on": false,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "chocchip",
+    "cat": "desserts",
+    "name": {
+     "ar": "شوكليت شيب",
+     "en": "Chocolate chip"
+    },
+    "desc": {
+     "ar": "",
+     "en": ""
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "fondant",
+    "review": "حط السعر والوصف والسعرات قبل الإظهار",
+    "avail": {
+     "thehbt": {
+      "on": false,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "london",
+    "cat": "desserts",
+    "name": {
+     "ar": "كيكة لندن",
+     "en": "London cake"
+    },
+    "desc": {
+     "ar": "",
+     "en": ""
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "london-cake",
+    "review": "حط السعر والوصف والسعرات قبل الإظهار",
+    "avail": {
+     "thehbt": {
+      "on": false,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "honey",
+    "cat": "desserts",
+    "name": {
+     "ar": "كيكة العسل الروسية",
+     "en": "Russian honey cake"
+    },
+    "desc": {
+     "ar": "",
+     "en": ""
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "honey-cake",
+    "review": "حط السعر والوصف والسعرات قبل الإظهار",
+    "avail": {
+     "thehbt": {
+      "on": false,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "milkcake",
+    "cat": "desserts",
+    "name": {
+     "ar": "حليب محموس",
+     "en": "Toasted milk cake"
+    },
+    "desc": {
+     "ar": "",
+     "en": ""
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "milk-cake",
+    "review": "حط السعر والوصف والسعرات قبل الإظهار",
+    "avail": {
+     "thehbt": {
+      "on": false,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "pecan",
+    "cat": "desserts",
+    "name": {
+     "ar": "بيكان بودنق",
+     "en": "Pecan pudding"
+    },
+    "desc": {
+     "ar": "",
+     "en": ""
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "pecan",
+    "review": "حط السعر والوصف والسعرات قبل الإظهار",
+    "avail": {
+     "thehbt": {
+      "on": false,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "dolce",
+    "cat": "desserts",
+    "name": {
+     "ar": "دولتشي كيك",
+     "en": "Dolce cake"
+    },
+    "desc": {
+     "ar": "طبقات من الكريمة والكيك بحشوة الكراميل مغطاة بالشوكولاتة",
+     "en": "Layers of cream and cake with caramel filling, covered in chocolate"
+    },
+    "price": 34,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": null,
+    "review": "السعر من أغسطس، والسعرات ناقصة",
+    "avail": {
+     "thehbt": {
+      "on": false,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "lazy",
+    "cat": "desserts",
+    "name": {
+     "ar": "ليزي كيك",
+     "en": "Lazy cake"
+    },
+    "desc": {
+     "ar": "طبقات الشوكولاتة المغطاة بحبات الشوكولاتة",
+     "en": "Layers of chocolate topped with chocolate pieces"
+    },
+    "price": 34,
+    "cal": 389,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": null,
+    "review": "السعر من أغسطس، تأكد منه",
+    "avail": {
+     "thehbt": {
+      "on": false,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "pistl_c",
+    "cat": "cold",
+    "name": {
+     "ar": "بيستاشيو لاتيه بارد",
+     "en": "Iced pistachio latte"
+    },
+    "desc": {
+     "ar": "مشابه للإيس لاتيه، مع طعم معجون الفستق",
+     "en": "Iced latte with pistachio paste"
+    },
+    "price": 23,
+    "cal": 47,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "iced-latte",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "span_c",
+    "cat": "cold",
+    "name": {
+     "ar": "سبنش لاتيه بارد",
+     "en": "Iced Spanish latte"
+    },
+    "desc": {
+     "ar": "إيس لاتيه مع الحليب المكثف لطعم حلو ومميز",
+     "en": "Iced latte sweetened with condensed milk"
+    },
+    "price": 23,
+    "cal": 58,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "iced-latte",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "mred",
+    "cat": "cold",
+    "name": {
+     "ar": "موهيتو رد",
+     "en": "Mojito red"
+    },
+    "desc": {
+     "ar": "مشروب مثلج بنكهة الموهيتو مع النعناع والليمون والماء الفوار",
+     "en": "Iced mojito-style drink with mint, lemon and sparkling water"
+    },
+    "price": 16,
+    "cal": 67,
+    "caffeine": null,
+    "allergens": [],
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "mojito-red",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "mblue",
+    "cat": "cold",
+    "name": {
+     "ar": "موهيتو بلو",
+     "en": "Mojito blue"
+    },
+    "desc": {
+     "ar": "مشروب مثلج بنكهة الموهيتو مع التوت الأزرق والليمون",
+     "en": "Iced mojito-style drink with blueberry and lemon"
+    },
+    "price": 16,
+    "cal": 37,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "mojito-blue",
+    "review": "تأكد من مسببات الحساسية (كان مسجل فيه كبريتيت)",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "icel",
+    "cat": "cold",
+    "name": {
+     "ar": "ايس لاتيه",
+     "en": "Iced latte"
+    },
+    "desc": {
+     "ar": "قهوة إسبريسو مع حليب بارد وثلج",
+     "en": "Espresso with cold milk over ice"
+    },
+    "price": 23,
+    "cal": 37,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "iced-latte",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "v60c",
+    "cat": "cold",
+    "name": {
+     "ar": "في 60 بارد",
+     "en": "Iced V60"
+    },
+    "desc": {
+     "ar": "قهوة سوداء محضرة بطريقة التقطير",
+     "en": "Black coffee, hand-brewed by drip"
+    },
+    "price": 22,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "iced-coffee",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "-"
+     }
+    }
+   },
+   {
+    "id": "mmint",
+    "cat": "cold",
+    "name": {
+     "ar": "موهيتو نعناع",
+     "en": "Mint mojito"
+    },
+    "desc": {
+     "ar": "مشروب الموهيتو الكلاسيكي من النعناع والليمون",
+     "en": "Classic mojito with mint and lemon"
+    },
+    "price": 14,
+    "cal": 34,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": null,
+    "review": "السعر من أغسطس، تأكد منه",
+    "avail": {
+     "thehbt": {
+      "on": false,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "span_h",
+    "cat": "hot",
+    "name": {
+     "ar": "سبنش لاتيه",
+     "en": "Spanish latte"
+    },
+    "desc": {
+     "ar": "قهوة إسبريسو مع حليب على البخار والحليب المكثف",
+     "en": "Espresso with steamed milk and condensed milk"
+    },
+    "price": 23,
+    "cal": 62,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "latte",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "-"
+     }
+    }
+   },
+   {
+    "id": "pistl_h",
+    "cat": "hot",
+    "name": {
+     "ar": "بيستاشيو لاتيه",
+     "en": "Pistachio latte"
+    },
+    "desc": {
+     "ar": "مشابه للاتيه، مع طعم معجون الفستق",
+     "en": "Latte with pistachio paste"
+    },
+    "price": 23,
+    "cal": 67,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "latte",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "-"
+     }
+    }
+   },
+   {
+    "id": "latte",
+    "cat": "hot",
+    "name": {
+     "ar": "لاتيه",
+     "en": "Latte"
+    },
+    "desc": {
+     "ar": "قهوة إسبريسو مع حليب ساخن وطبقة رقيقة من رغوة الحليب",
+     "en": "Espresso with hot milk and a thin layer of foam"
+    },
+    "price": 23,
+    "cal": 43,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "latte",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "-"
+     }
+    }
+   },
+   {
+    "id": "capp",
+    "cat": "hot",
+    "name": {
+     "ar": "كابتشينو",
+     "en": "Cappuccino"
+    },
+    "desc": {
+     "ar": "قهوة إسبريسو مع حليب على البخار ورغوة كثيفة",
+     "en": "Espresso with steamed milk and thick foam"
+    },
+    "price": 23,
+    "cal": 43,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "latte",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "-"
+     }
+    }
+   },
+   {
+    "id": "cotd",
+    "cat": "hot",
+    "name": {
+     "ar": "قهوة اليوم",
+     "en": "Coffee of the day"
+    },
+    "desc": {
+     "ar": "القهوة المحمصة المحضرة بالتقطير",
+     "en": "Drip-brewed roasted coffee"
+    },
+    "price": 13,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "coffee-of-day",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "-"
+     }
+    },
+    "review": "في هنقرستيشن ذا هبت اسمه «بلاك كافي»، تأكد إنه نفس الصنف"
+   },
+   {
+    "id": "hotc",
+    "cat": "hot",
+    "name": {
+     "ar": "شوكولاتة ساخنة",
+     "en": "Hot chocolate"
+    },
+    "desc": {
+     "ar": "مزيج من الشوكولاتة بالحليب والشوكولاتة البيضاء",
+     "en": "Milk chocolate and white chocolate blend"
+    },
+    "price": 22,
+    "cal": 388,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": null,
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "saudi",
+    "cat": "hot",
+    "name": {
+     "ar": "قهوة سعودية",
+     "en": "Saudi coffee"
+    },
+    "desc": {
+     "ar": "قهوة سعودية تقليدية من أجود أنواع البن",
+     "en": "Traditional Saudi coffee"
+    },
+    "price": 10,
+    "cal": 0,
+    "caffeine": null,
+    "allergens": [],
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "saudi-coffee",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "v60",
+    "cat": "hot",
+    "name": {
+     "ar": "في 60",
+     "en": "V60"
+    },
+    "desc": {
+     "ar": "قهوة سوداء محضرة بطريقة التقطير",
+     "en": "Black coffee, hand-brewed by drip"
+    },
+    "price": 22,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "hand-cup",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "-"
+     }
+    }
+   },
+   {
+    "id": "ic_gold",
+    "cat": "icecream",
+    "name": {
+     "ar": "آيسكريم قولدن شوكولاتة",
+     "en": "Golden chocolate soft serve"
+    },
+    "desc": {
+     "ar": "آيسكريم المكينة بنكهة قولدن شوكولاتة",
+     "en": "Soft-serve ice cream, golden chocolate"
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": null,
+    "review": "حط السعر والسعرات قبل الإظهار",
+    "avail": {
+     "mixice": {
+      "on": false,
+      "out": false
+     },
+     "thehbt": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "ic_hazel",
+    "cat": "icecream",
+    "name": {
+     "ar": "آيسكريم هزلنت",
+     "en": "Hazelnut soft serve"
+    },
+    "desc": {
+     "ar": "آيسكريم المكينة بنكهة البندق",
+     "en": "Soft-serve ice cream, hazelnut"
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": null,
+    "review": "حط السعر والسعرات قبل الإظهار",
+    "avail": {
+     "mixice": {
+      "on": false,
+      "out": false
+     },
+     "thehbt": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "combo1",
+    "cat": "combos",
+    "name": {
+     "ar": "في 60 + تشوي كوكيز",
+     "en": "V60 + chewy cookie"
+    },
+    "desc": {
+     "ar": "كوب في 60 مع حبة تشوي كوكيز",
+     "en": "A V60 with a chewy cookie"
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": null,
+    "review": "حط سعر الكومبو قبل الإظهار",
+    "avail": {
+     "mixice": {
+      "on": false,
+      "out": false
+     },
+     "thehbt": {
+      "on": false,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "combo2",
+    "cat": "combos",
+    "name": {
+     "ar": "في 60 + نوتيلا كوكيز",
+     "en": "V60 + Nutella cookie"
+    },
+    "desc": {
+     "ar": "كوب في 60 مع حبة نوتيلا كوكيز",
+     "en": "A V60 with a Nutella cookie"
+    },
+    "price": null,
+    "cal": null,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": null,
+    "review": "حط سعر الكومبو قبل الإظهار",
+    "avail": {
+     "mixice": {
+      "on": false,
+      "out": false
+     },
+     "thehbt": {
+      "on": false,
+      "out": false
+     }
+    }
+   }
+  ]
+ },
+ "branches": [
+  {
+   "id": "mixice",
+   "slug": "mixice",
+   "active": true,
+   "name": {
+    "ar": "مكس آيس",
+    "en": "Mix Ice"
+   },
+   "tagline": {
+    "ar": "حلويات ومشروبات منذ 2017",
+    "en": "Desserts & drinks since 2017"
+   },
+   "city": {
+    "ar": "الجبيل الصناعية، الفناتير",
+    "en": "Jubail Industrial City, Al Fanateer"
+   },
+   "theme": {
+    "brand": "#0d7f84",
+    "accent": "#9ab79d",
+    "ink": "#11302f",
+    "bg": "#f2f6f2",
+    "card": "#ffffff"
+   },
+   "cover": "img/waffle.webp",
+   "logoText": "MIX ICE",
+   "logo": null,
+   "contact": {
+    "phone": "",
+    "whatsapp": "",
+    "instagram": "mixicecafe",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mix+Ice+Cafe+Al+Fanateer+Jubail"
+   },
+   "hours": [
+    {
+     "days": {
+      "ar": "يومياً",
+      "en": "Daily"
+     },
+     "open": "15:30",
+     "close": "00:00"
+    }
+   ],
+   "delivery": [
+    {
+     "name": "هنقرستيشن",
+     "url": "https://hungerstation.com/sa-ar/restaurant/al-jubail/al-fanateer/23142"
+    },
+    {
+     "name": "كيتا",
+     "url": ""
+    },
+    {
+     "name": "نينجا",
+     "url": ""
+    }
+   ]
+  },
+  {
+   "id": "thehbt",
+   "slug": "thehbt",
+   "active": true,
+   "name": {
+    "ar": "ذا هبت",
+    "en": "the Hbt"
+   },
+   "tagline": {
+    "ar": "From today… it’s a habit",
+    "en": "From today… it’s a habit"
+   },
+   "city": {
+    "ar": "الخبر",
+    "en": "Al Khobar"
+   },
+   "theme": {
+    "brand": "#3a1220",
+    "accent": "#4a4c32",
+    "ink": "#2a1a1f",
+    "bg": "#faf7f2",
+    "card": "#ffffff"
+   },
+   "cover": "img/hbt-bag.webp",
+   "logoText": "the Hbt",
+   "logo": null,
+   "contact": {
+    "phone": "",
+    "whatsapp": "",
+    "instagram": "the.hbt",
+    "maps": "https://www.google.com/maps/search/?api=1&query=The+Hbt+Cafe+Khobar"
+   },
+   "hours": [
+    {
+     "days": {
+      "ar": "يومياً",
+      "en": "Daily"
+     },
+     "open": "15:30",
+     "close": "00:00"
+    }
+   ],
+   "delivery": [
+    {
+     "name": "هنقرستيشن",
+     "url": "https://hungerstation.com/sa-ar/restaurants/regions/Shawarma/al-khobar/the-hbt-162717"
+    },
+    {
+     "name": "كيتا",
+     "url": ""
+    }
+   ]
+  }
+ ]
+}
