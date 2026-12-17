@@ -14,7 +14,7 @@ const onAny = it => BR().some(b => av(it, b.id).on);
 
 async function persist(msg = 'انحفظ') {
   const ok = await A.db.save(A.data);
-  toast(ok === false ? 'ما انحفظ: مساحة المتصفح ممتلئة، صغّر الصور' : msg);
+  toast(ok === false ? (A.db.mode === 'demo' ? 'ما انحفظ: مساحة المتصفح ممتلئة، صغّر الصور' : 'ما انحفظ، تأكد من الإنترنت وجرب مرة ثانية') : msg);
 }
 
 // الأشياء الناقصة في الصنف
@@ -50,17 +50,24 @@ function loginView(err = '') {
   const demo = A.db.mode === 'demo';
   A.app.innerHTML = `<div class="adm"><form class="login" id="lf">
     <h1>لوحة تحكم المنيو</h1>
-    <p class="muted">${demo ? 'هذي نسخة معاينة: اضغط دخول بدون كلمة مرور، والتعديلات تنحفظ في متصفحك فقط.' : 'سجّل دخولك بالإيميل وكلمة المرور.'}</p>
-    <label class="fld"><span>الإيميل</span><input id="le" type="email" autocomplete="username" ${demo ? '' : 'required'}></label>
-    <label class="fld"><span>كلمة المرور</span><input id="lp" type="password" autocomplete="current-password" ${demo ? '' : 'required'}></label>
+    ${demo ? `<p class="muted">هذي نسخة معاينة: اضغط دخول بدون كلمة مرور، والتعديلات تنحفظ في متصفحك فقط.</p>
+    <label class="fld"><span>الإيميل</span><input id="le" type="email" autocomplete="username"></label>
+    <label class="fld"><span>كلمة المرور</span><input id="lp" type="password" autocomplete="current-password"></label>`
+    : `<p class="muted">ادخل بحساب Google المسموح له بتعديل المنيو.</p>`}
     ${err ? `<p class="warn">${esc(err)}</p>` : ''}
-    <button class="btn pri">دخول</button>
+    <button class="btn pri">${demo ? 'دخول' : 'الدخول بحساب Google'}</button>
     <a class="btn" href="#">الرجوع للمنيو</a>
   </form></div>`;
   $('#lf').onsubmit = async e => {
     e.preventDefault();
-    try { A.user = await A.db.signIn($('#le').value.trim(), $('#lp').value); showAdmin(A.app); }
-    catch (x) { loginView('الإيميل أو كلمة المرور غلط'); }
+    try {
+      A.user = demo ? await A.db.signIn($('#le').value.trim(), $('#lp').value) : await A.db.signIn();
+      if (A.user) showAdmin(A.app);
+    } catch (x) {
+      if (x.code === 'not-admin') loginView(`الحساب ${x.email || ''} ما له صلاحية تعديل المنيو`);
+      else if (x.code === 'auth/popup-closed-by-user' || x.code === 'auth/cancelled-popup-request') loginView();
+      else loginView(demo ? 'الإيميل أو كلمة المرور غلط' : 'ما قدرت أسجل الدخول، جرب مرة ثانية');
+    }
   };
 }
 
