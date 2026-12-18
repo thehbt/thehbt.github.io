@@ -9,13 +9,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css" id="css">
 </head>
 <body>
 <div id="app" aria-live="polite"><p class="boot">جاري تحميل المنيو…</p></div>
 <dialog id="sheet" class="sheet" aria-label="تفاصيل الصنف"></dialog>
 <div id="toast" class="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script type="module" src="js/app.js"></script>
+<script>
+// يجيب رقم آخر نسخة كل مرة، عشان الجوال ما يشغّل كود قديم بعد أي تحديث
+(async () => {
+  const base = document.baseURI, app = new URL('js/app.js', base).href;
+  try {
+    const r = await fetch('version.json', { cache: 'no-store' });
+    const { v, files } = r.ok ? await r.json() : {};
+    if (v && Array.isArray(files) && HTMLScriptElement.supports?.('importmap')) {
+      const imports = {};
+      files.forEach(f => { const u = new URL(f, base).href; imports[u] = u + '?v=' + encodeURIComponent(v); });
+      const m = document.createElement('script'); m.type = 'importmap'; m.textContent = JSON.stringify({ imports });
+      document.head.append(m);
+      document.getElementById('css').href = 'app.css?v=' + encodeURIComponent(v);
+    }
+  } catch (e) { }
+  import(app).catch(() => { const b = document.querySelector('.boot'); if (b) b.textContent = 'ما قدرت أحمّل المنيو، حدّث الصفحة'; });
+})();
+</script>
 </body>
 </html>
