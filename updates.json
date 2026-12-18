@@ -19,7 +19,7 @@
        "en": "Ethiopian"
       },
       "price": 0,
-      "cal": null,
+      "cal": 0,
       "visible": true
      },
      {
@@ -29,7 +29,7 @@
        "en": "Colombian"
       },
       "price": 0,
-      "cal": null,
+      "cal": 0,
       "visible": true
      },
      {
@@ -39,7 +39,7 @@
        "en": "Yemeni"
       },
       "price": 6,
-      "cal": null,
+      "cal": 0,
       "visible": true
      }
     ]
