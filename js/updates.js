@@ -20,9 +20,12 @@ export function applyUpdates(data, list) {
       if (i >= 0) Object.assign(C.groups[i], g); else C.groups.push(g);
     }
     for (const p of u.items || []) {
-      const it = C.items.find(x => x.id === p.id);
-      if (it) Object.assign(it, p);
-      else C.items.push({ sizes: [], groups: [], badges: [], allergens: null, ingredients: { ar: '', en: '' }, avail: {}, ...p });
+      const { after, ...q } = p; // after: يحط الصنف الجديد بعد صنف معيّن
+      const it = C.items.find(x => x.id === q.id);
+      if (it) { Object.assign(it, q); continue; }
+      const n = { sizes: [], groups: [], badges: [], allergens: null, ingredients: { ar: '', en: '' }, avail: {}, ...q };
+      const j = after ? C.items.findIndex(x => x.id === after) : -1;
+      if (j >= 0) C.items.splice(j + 1, 0, n); else C.items.push(n);
     }
     data.settings = { ...(data.settings || {}), applied: [...(data.settings?.applied || []), u.id] };
   }

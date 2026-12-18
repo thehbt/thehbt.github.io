@@ -661,5 +661,40 @@
     "img": "hot-chocolate"
    }
   ]
+ },
+ {
+  "id": "2026-12-18-dallah",
+  "title": "دلة قهوة عربية في ذا هبت بـ18 ريال",
+  "items": [
+   {
+    "id": "dallah",
+    "after": "saudi",
+    "cat": "hot",
+    "name": {
+     "ar": "دلة قهوة عربية",
+     "en": "Arabic coffee dallah"
+    },
+    "desc": {
+     "ar": "دلة كاملة من القهوة العربية",
+     "en": "A full dallah (pot) of Arabic coffee"
+    },
+    "price": 18,
+    "cal": null,
+    "caffeine": null,
+    "allergens": [],
+    "img": "saudi-coffee",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": false,
+      "out": false
+     }
+    },
+    "review": "السعرات ناقصة"
+   }
+  ]
  }
 ]
