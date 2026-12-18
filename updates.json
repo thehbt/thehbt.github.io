@@ -651,5 +651,15 @@
     "img": "hanini-brulee"
    }
   ]
+ },
+ {
+  "id": "2026-12-18-hotc-img",
+  "title": "صورة الشوكولاتة الساخنة",
+  "items": [
+   {
+    "id": "hotc",
+    "img": "hot-chocolate"
+   }
+  ]
  }
 ]
