@@ -604,5 +604,42 @@
     ]
    }
   ]
+ },
+ {
+  "id": "2026-12-18-mini",
+  "title": "الميني بان كيك بحجمين: 12 حبة بـ16 و30 حبة بـ36",
+  "items": [
+   {
+    "id": "mini",
+    "price": 16,
+    "groups": [
+     "sauce"
+    ],
+    "desc": {
+     "ar": "بان كيك صغير بحجمين: 12 حبة أو 30 حبة، مع الصوص اللي تختاره",
+     "en": "Bite-size pancakes in two sizes, 12 or 30 pieces, with your choice of sauce"
+    },
+    "sizes": [
+     {
+      "id": "s12",
+      "name": {
+       "ar": "صغير 12 حبة",
+       "en": "Small, 12 pieces"
+      },
+      "price": 16,
+      "cal": null
+     },
+     {
+      "id": "l30",
+      "name": {
+       "ar": "كبير 30 حبة",
+       "en": "Large, 30 pieces"
+      },
+      "price": 36,
+      "cal": null
+     }
+    ]
+   }
+  ]
  }
 ]
