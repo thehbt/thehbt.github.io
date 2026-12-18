@@ -362,11 +362,13 @@ function branchTab() {
       <label class="fld"><span>الأيام</span><input name="days" value="${esc(c.hours?.[0]?.days?.ar || 'يومياً')}"></label>
       <label class="fld"><span>يفتح</span><input type="time" name="open" value="${esc(c.hours?.[0]?.open || '')}"></label>
       <label class="fld"><span>يقفل</span><input type="time" name="close" value="${esc(c.hours?.[0]?.close || '')}"></label></div></div>
-    <div class="box"><h3>تطبيقات التوصيل</h3><div class="list">${(c.delivery || []).map((d, i) => `<div class="f2"><input class="pin" style="width:100%" name="dn${i}" value="${esc(d.name)}" aria-label="اسم التطبيق"><input class="pin" style="width:100%" dir="ltr" name="du${i}" value="${esc(d.url)}" placeholder="رابط الفرع في التطبيق" aria-label="الرابط"></div>`).join('')}</div>
-      <p class="muted" style="margin:0;font-size:14px">التطبيق بدون رابط ما يطلع للزبون.</p></div>
+    <div class="box"><h3>تطبيقات التوصيل</h3><div class="list" id="dlist">${(c.delivery || []).map(delivRow).join('')}</div>
+      <p><button type="button" class="btn sm" id="addapp">+ إضافة تطبيق</button></p>
+      <p class="muted" style="margin:0;font-size:14px">التطبيق بدون رابط ما يطلع للزبون. والاسم الفاضي ينحذف لما تحفظ.</p></div>
     <p><button class="btn pri">حفظ بيانات ${esc(tr(c.name, 'ar'))}</button></p>
   </form>`;
   bindPicker(branchTab);
+  $('#addapp').onclick = () => { const n = $('#dlist').children.length; $('#dlist').insertAdjacentHTML('beforeend', delivRow({ name: '', url: '' }, n)); $('#dlist').lastElementChild.querySelector('input').focus(); };
   const drawPics = () => {
     $('#ccov').innerHTML = c.cover ? `<img src="${esc(imgSrc(c.cover))}" alt="">` : '';
     $('#clogo').innerHTML = c.logo ? `<img src="${esc(c.logo)}" alt="" style="object-fit:contain">` : `<div class="noimg" style="font-family:Jost;font-size:13px">${esc(c.logoText || '')}</div>`;
@@ -386,10 +388,12 @@ function branchTab() {
       theme: { ...t, brand: g('brand'), accent: g('accent'), bg: g('bg'), ink: g('ink') },
       contact: { phone: g('phone'), whatsapp: g('whatsapp'), instagram: g('instagram').replace(/^@/, ''), maps: g('maps') },
       hours: [{ days: { ar: g('days'), en: c.hours?.[0]?.days?.en || 'Daily' }, open: g('open'), close: g('close') }],
-      delivery: (c.delivery || []).map((d, i) => ({ name: g('dn' + i), url: g('du' + i) })) });
+      delivery: [...$('#dlist').children].map((_, i) => ({ name: g('dn' + i), url: g('du' + i) })).filter(d => d.name) });
     persist('انحفظت بيانات الفرع'); frame();
   };
 }
+
+const delivRow = (d, i) => `<div class="f2"><input class="pin" style="width:100%" name="dn${i}" value="${esc(d.name)}" aria-label="اسم التطبيق"><input class="pin" style="width:100%" dir="ltr" name="du${i}" value="${esc(d.url)}" placeholder="رابط الفرع في التطبيق" aria-label="الرابط"></div>`;
 
 // ===== رمز QR =====
 const siteBase = () => (A.data.settings?.siteUrl || CONFIG.siteUrl || (location.origin + location.pathname)).replace(/#.*$/, '');

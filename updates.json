@@ -1138,5 +1138,28 @@
     }
    }
   ]
+ },
+ {
+  "id": "2026-12-18-nuqta",
+  "title": "إضافة تطبيق نقطة لذا هبت",
+  "branches": [
+   {
+    "id": "thehbt",
+    "delivery": [
+     {
+      "name": "هنقرستيشن",
+      "url": "https://hungerstation.com/sa-ar/restaurants/regions/Shawarma/al-khobar/the-hbt-162717"
+     },
+     {
+      "name": "كيتا",
+      "url": ""
+     },
+     {
+      "name": "نقطة",
+      "url": ""
+     }
+    ]
+   }
+  ]
  }
 ]

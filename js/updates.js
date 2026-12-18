@@ -19,6 +19,10 @@ export function applyUpdates(data, list) {
       const i = C.groups.findIndex(x => x.id === g.id);
       if (i >= 0) Object.assign(C.groups[i], g); else C.groups.push(g);
     }
+    for (const b of u.branches || []) {
+      const br = (data.branches || []).find(x => x.id === b.id);
+      if (br) Object.assign(br, b);
+    }
     for (const p of u.items || []) {
       const { after, ...q } = p; // after: يحط الصنف الجديد بعد صنف معيّن
       const it = C.items.find(x => x.id === q.id);
