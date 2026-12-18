@@ -124,7 +124,7 @@ function items() {
   const row = it => {
     const n = issues(it);
     return `<div class="row ${onAny(it) ? '' : 'hid'}">${ph(it.img, it.cat)}
-      <div><b>${esc(tr(it.name, 'ar'))}</b><small>${has(it.cal) ? `<span class="num">${it.cal}</span> سعرة` : 'بدون سعرات'}${n.length ? ` · <span style="color:#b26a00">${n.length} ناقص</span>` : ''}</small></div>
+      <div><b>${esc(tr(it.name, 'ar'))}</b><small>${has(it.cal) ? `<span class="num">${it.cal}</span> سعرة${it.calBasis ? ' / 100' + (it.calBasis === '100ml' ? ' مل' : ' غ') : ''}` : 'بدون سعرات'}${n.length ? ` · <span style="color:#b26a00">${n.length} ناقص</span>` : ''}</small></div>
       <div class="ctl"><input class="pin num" type="number" inputmode="decimal" min="0" step="0.5" placeholder="السعر" aria-label="السعر" data-price="${esc(it.id)}" value="${has(it.price) ? it.price : ''}">
         ${BR().map(b => { const a = av(it, b.id); return `<span class="bset"><label class="tg"><input type="checkbox" data-on="${esc(it.id)}" data-b="${esc(b.id)}" ${a.on ? 'checked' : ''}>${esc(tr(b.name, 'ar'))}${has(a.price) ? ` <small class="num">(${a.price})</small>` : ''}</label><label class="tg out"><input type="checkbox" data-out="${esc(it.id)}" data-b="${esc(b.id)}" ${a.out ? 'checked' : ''}>نفد</label></span>`; }).join('')}
         <button class="btn sm" data-edit="${esc(it.id)}">${icon('edit')}تعديل</button></div></div>`;
@@ -185,6 +185,7 @@ function editItem(id) {
       <label class="fld"><span>السعر الأساسي (ريال، شامل الضريبة)</span><input name="price" type="number" step="0.5" min="0" inputmode="decimal" value="${has(it.price) ? it.price : ''}"></label></div>
     <div class="f2"><label class="fld"><span>السعرات الحرارية</span><input name="cal" type="number" min="0" inputmode="numeric" value="${has(it.cal) ? it.cal : ''}"></label>
       <label class="fld"><span>الكافيين (ملغ)</span><input name="caffeine" type="number" min="0" inputmode="numeric" value="${has(it.caffeine) ? it.caffeine : ''}"></label></div>
+    <label class="fld"><span>السعرات محسوبة لكل</span><select name="calBasis">${[['', 'الحصة كاملة (الصحيح للزبون)'], ['100g', '100 غرام'], ['100ml', '100 مل']].map(([v, n]) => `<option value="${v}" ${(it.calBasis || '') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="fld"><span>الوصف بالعربي</span><textarea name="desc_ar">${esc(it.desc?.ar)}</textarea></label>
     <label class="fld"><span>الوصف بالإنجليزي</span><textarea name="desc_en" dir="ltr">${esc(it.desc?.en)}</textarea></label>
     <div class="box"><h3>الصورة الأساسية</h3><div class="imgpick"><div class="ph" id="eimg"></div><div class="checks">
@@ -251,7 +252,7 @@ function editItem(id) {
     it.name = { ar: g('name_ar').trim(), en: g('name_en').trim() };
     it.desc = { ar: g('desc_ar').trim(), en: g('desc_en').trim() };
     it.ingredients = { ar: g('ing_ar').trim(), en: g('ing_en').trim() };
-    it.cat = g('cat'); it.price = num(g('price')); it.cal = num(g('cal')); it.caffeine = num(g('caffeine'));
+    it.cat = g('cat'); it.price = num(g('price')); it.cal = num(g('cal')); it.caffeine = num(g('caffeine')); it.calBasis = g('calBasis') || null;
     it.allergens = dlg.querySelector('#algon').checked ? fd.getAll('alg') : null;
     it.groups = fd.getAll('grp'); it.badges = fd.getAll('badge'); it.highSalt = fd.has('highSalt');
     it.sizes = it.sizes.filter(s => s.name?.ar);

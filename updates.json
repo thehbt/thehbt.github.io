@@ -276,5 +276,127 @@
     "review": "الوصف والمكونات والسعرات ناقصة"
    }
   ]
+ },
+ {
+  "id": "2026-12-18-lab",
+  "title": "السعرات من تقرير المختبر ومسببات الحساسية",
+  "items": [
+   {
+    "id": "souffle",
+    "cal": 247,
+    "calBasis": "100g",
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk"
+    ],
+    "review": null
+   },
+   {
+    "id": "waffle",
+    "cal": 329,
+    "calBasis": "100g",
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk"
+    ]
+   },
+   {
+    "id": "mini",
+    "cal": 283,
+    "calBasis": "100g",
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk"
+    ],
+    "review": null
+   },
+   {
+    "id": "fett",
+    "cal": 334,
+    "calBasis": "100g",
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk"
+    ]
+   },
+   {
+    "id": "roll",
+    "cal": 334,
+    "calBasis": "100g"
+   },
+   {
+    "id": "pistl_c",
+    "cal": 42,
+    "calBasis": "100ml",
+    "allergens": [
+     "milk",
+     "nuts"
+    ]
+   },
+   {
+    "id": "span_c",
+    "cal": 58,
+    "calBasis": "100ml",
+    "allergens": [
+     "milk"
+    ]
+   },
+   {
+    "id": "span_h",
+    "cal": 62,
+    "calBasis": "100ml",
+    "allergens": [
+     "milk"
+    ]
+   },
+   {
+    "id": "pistl_h",
+    "cal": 67,
+    "calBasis": "100ml",
+    "allergens": [
+     "milk",
+     "nuts"
+    ]
+   },
+   {
+    "id": "latte",
+    "cal": 43,
+    "calBasis": "100ml",
+    "allergens": [
+     "milk"
+    ]
+   },
+   {
+    "id": "capp",
+    "cal": 43,
+    "calBasis": "100ml",
+    "allergens": [
+     "milk"
+    ]
+   },
+   {
+    "id": "icel",
+    "cal": 37,
+    "calBasis": "100ml",
+    "allergens": [
+     "milk"
+    ]
+   },
+   {
+    "id": "mred",
+    "cal": 67,
+    "calBasis": "100ml",
+    "allergens": []
+   },
+   {
+    "id": "mblue",
+    "cal": 37,
+    "calBasis": "100ml"
+   }
+  ]
  }
 ]

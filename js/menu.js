@@ -6,14 +6,14 @@ const T = {
     open: 'مفتوح الآن', closed: 'مغلق الآن', closes: 'يقفل', opens: 'يفتح', loc: 'الموقع', insta: 'إنستقرام', wa: 'واتساب', call: 'اتصال',
     noMilk: 'بدون حليب', noGluten: 'بدون جلوتين', noNuts: 'بدون مكسرات', light: 'أقل من 300 سعرة', none: 'ما فيه أصناف تطابق بحثك',
     items: 'صنف', alg: 'مسببات الحساسية', algNone: 'لا توجد مسببات حساسية مسجلة لهذا الصنف', algAsk: 'اسأل الكاشير عن مسببات الحساسية لهذا الصنف',
-    ingr: 'المكونات', size: 'الحجم', req: 'اختيار إجباري', choose: 'اختر', upto: 'حتى', total: 'السعر مع اختياراتك', from: 'من', salt: 'هذا الصنف عالي الملح',
+    ingr: 'المكونات', size: 'الحجم', req: 'اختيار إجباري', choose: 'اختر', upto: 'حتى', total: 'السعر مع اختياراتك', from: 'من', per: { '100g': 'لكل 100 غ', '100ml': 'لكل 100 مل' }, salt: 'هذا الصنف عالي الملح',
     vat: 'الأسعار شاملة ضريبة القيمة المضافة 15%', daily: 'يحتاج البالغ في المتوسط 2000 سعرة حرارية يومياً، وقد تختلف الاحتياجات من شخص لآخر.',
     hours: 'أوقات العمل', branch: 'الفرع', deliv: 'اطلب توصيل', more: 'بقية الفروع', lang: 'EN', note: 'السعرات تقريبية وتختلف حسب الإضافات.' },
   en: { search: 'Search the menu', cal: 'kcal', kcal: 'Calories', price: 'Price', caf: 'Caffeine', mg: 'mg', out: 'Sold out',
     open: 'Open now', closed: 'Closed now', closes: 'Closes', opens: 'Opens', loc: 'Location', insta: 'Instagram', wa: 'WhatsApp', call: 'Call',
     noMilk: 'No milk', noGluten: 'No gluten', noNuts: 'No nuts', light: 'Under 300 kcal', none: 'Nothing matches your search',
     items: 'items', alg: 'Allergens', algNone: 'No allergens recorded for this item', algAsk: 'Ask the cashier about allergens in this item',
-    ingr: 'Ingredients', size: 'Size', req: 'Required', choose: 'Choose', upto: 'up to', total: 'Price with your choices', from: 'from', salt: 'This item is high in salt',
+    ingr: 'Ingredients', size: 'Size', req: 'Required', choose: 'Choose', upto: 'up to', total: 'Price with your choices', from: 'from', per: { '100g': 'per 100 g', '100ml': 'per 100 ml' }, salt: 'This item is high in salt',
     vat: 'Prices include 15% VAT', daily: 'Adults need about 2,000 calories a day on average; needs vary from person to person.',
     hours: 'Opening hours', branch: 'Branch', deliv: 'Order delivery', more: 'Other branches', lang: 'ع', note: 'Calories are approximate and change with add-ons.' }
 };
@@ -36,6 +36,9 @@ const thumb = (it, lang, cls = 'ph') => {
   return `<div class="${cls}" data-out="${esc(T[lang].out)}">${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">` : `<div class="noimg">${icon(/cold|hot/.test(it.cat) ? 'cup' : 'cake', '')}</div>`}</div>`;
 };
 
+// بعض السعرات من تقرير المختبر لكل 100 غ أو 100 مل، فنكتب الأساس جنبها
+const per = (it, lang) => it.calBasis && T[lang].per[it.calBasis] ? ' ' + T[lang].per[it.calBasis] : '';
+
 // السعر في البطاقة: لو للصنف أحجام نكتب «من» أقل سعر
 const fromPrice = (it, lang) => {
   const ps = (it.sizes || []).map(z => +z.price).filter(n => n > 0);
@@ -47,7 +50,7 @@ function card(it, lang) {
   const badges = (it.badges || []).map(b => { const x = BADGES.find(y => y[0] === b); return x ? `<span class="badge ${b}">${lang === 'en' ? x[2] : x[1]}</span>` : ''; }).join('');
   return `<button class="item${it.soldOut ? ' out' : ''}" data-id="${esc(it.id)}">
     <div class="txt"><b>${esc(tr(it.name, lang))}</b>${tr(it.desc, lang) ? `<p>${esc(tr(it.desc, lang))}</p>` : ''}
-    <div class="meta"><span class="price">${fromPrice(it, lang)}</span>${has(it.cal) ? `<span><span class="num">${+it.cal}</span> ${t.cal}</span>` : ''}${badges}${it.soldOut ? `<span class="badge">${t.out}</span>` : ''}</div></div>
+    <div class="meta"><span class="price">${fromPrice(it, lang)}</span>${has(it.cal) ? `<span><span class="num">${+it.cal}</span> ${t.cal}${per(it, lang)}</span>` : ''}${badges}${it.soldOut ? `<span class="badge">${t.out}</span>` : ''}</div></div>
     ${thumb(it, lang)}</button>`;
 }
 
@@ -159,7 +162,7 @@ function openItem(id) {
       <div><h2>${esc(tr(it.name, lang))}</h2>${tr(it.desc, lang) ? `<p class="desc">${esc(tr(it.desc, lang))}</p>` : ''}</div>
       <div class="facts">
         <div><small>${t.price}</small><b>${fromPrice(it, lang)}</b></div>
-        ${has(it.cal) ? `<div><small>${t.kcal}</small><b><span class="num">${+it.cal}</span></b> <small style="display:inline">${t.cal}</small></div>` : ''}
+        ${has(it.cal) ? `<div><small>${t.kcal}</small><b><span class="num">${+it.cal}</span></b> <small style="display:inline">${t.cal}${per(it, lang)}</small></div>` : ''}
         ${has(it.caffeine) ? `<div><small>${t.caf}</small><b><span class="num">${+it.caffeine}</span></b> <small style="display:inline">${t.mg}</small></div>` : ''}
       </div>
       ${it.soldOut ? `<p class="warn">${t.out}</p>` : ''}
@@ -178,7 +181,7 @@ function openItem(id) {
       const o = g.options.find(x => x.id === oid); if (!o) return;
       p += +o.price || 0; cal = cal !== null && has(o.cal) ? cal + +o.cal : (has(o.cal) ? cal : null);
     }));
-    dlg.querySelector('#tot').innerHTML = money(p, lang) + (cal !== null ? ` · <span class="num">${cal}</span> ${t.cal}` : '');
+    dlg.querySelector('#tot').innerHTML = money(p, lang) + (cal !== null ? ` · <span class="num">${cal}</span> ${t.cal}${sz ? '' : per(it, lang)}` : '');
     groups.forEach(g => {
       const n = (sel.opts[g.id] || []).length, box = dlg.querySelector(`.opt[data-g="${CSS.escape(g.id)}"]`);
       box.classList.toggle('bad', n < (g.min || 0));
