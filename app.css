@@ -67,6 +67,7 @@ button{cursor:pointer}
 .search{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .search input{flex:1;border:0;background:none;font-size:16px;outline:none;height:100%}
 .search .ico{color:var(--muted)}
+.sec{scroll-margin-top:150px}
 .tabs,.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-top:10px}
 .tabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
 .tabs a{flex:none;padding:8px 16px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--card)}

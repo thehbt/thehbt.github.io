@@ -134,10 +134,22 @@ function bind() {
 function spy() {
   S.io?.disconnect();
   const tabs = [...S.app.querySelectorAll('#tabs a')];
+  const bar = S.app.querySelector('#tabs');
+  let cur = null;
   S.io = new IntersectionObserver(es => es.forEach(en => {
     if (!en.isIntersecting) return;
     const id = en.target.id.slice(2);
-    tabs.forEach(a => { const on = a.dataset.c === id; a.classList.toggle('on', on); if (on) a.scrollIntoView({ block: 'nearest', inline: 'center' }); });
+    if (id === cur) return;
+    cur = id;
+    tabs.forEach(a => {
+      const on = a.dataset.c === id; a.classList.toggle('on', on);
+      // نحرك شريط الأقسام بالعرض بس. scrollIntoView كان يحرك الصفحة كلها في آيفون ويرجعها لفوق وهي تنزل
+      if (on && bar) {
+        const r = a.getBoundingClientRect(), b = bar.getBoundingClientRect();
+        const dx = (r.left + r.width / 2) - (b.left + b.width / 2);
+        if (Math.abs(dx) > 4) bar.scrollBy({ left: dx, behavior: 'smooth' });
+      }
+    });
   }), { rootMargin: '-140px 0px -60% 0px' });
   S.app.querySelectorAll('.sec').forEach(s => S.io.observe(s));
 }
