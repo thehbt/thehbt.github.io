@@ -696,5 +696,54 @@
     "review": "السعرات ناقصة"
    }
   ]
+ },
+ {
+  "id": "2026-12-18-mpeach",
+  "title": "موهيتو خوخ بـ15 ريال، نفس موهيتو بلو",
+  "items": [
+   {
+    "id": "mpeach",
+    "cat": "cold",
+    "name": {
+     "ar": "موهيتو خوخ",
+     "en": "Peach mojito"
+    },
+    "desc": {
+     "ar": "مشروب مثلج بنكهة الموهيتو مع الخوخ والليمون",
+     "en": "Iced mojito-style drink with peach and lemon"
+    },
+    "price": 15,
+    "cal": 37,
+    "caffeine": null,
+    "allergens": null,
+    "ingredients": {
+     "ar": "",
+     "en": ""
+    },
+    "sizes": [],
+    "groups": [],
+    "badges": [],
+    "highSalt": false,
+    "img": "mojito-peach",
+    "review": "تأكد من مسببات الحساسية (كان مسجل فيه كبريتيت)",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false
+     }
+    },
+    "calBasis": "100ml",
+    "nutr": {
+     "carb": 8.8,
+     "fat": 0,
+     "protein": 0
+    },
+    "after": "mblue"
+   }
+  ]
  }
 ]
