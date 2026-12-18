@@ -401,11 +401,11 @@ function qr() {
   applyTheme(c.theme);
   P.innerHTML = `<h2>رمز QR</h2><p class="lead">كل فرع له رمز يفتح منيوه مباشرة. حطه عند الكاشير وعلى الطاولات.</p>${branchPicker()}
   <div class="box" style="margin:14px 0 16px"><label class="fld"><span>رابط الموقع</span><input id="base" dir="ltr" value="${esc(siteBase())}"></label>
-    <p class="muted" style="margin:0;font-size:14px">بعد ما نربط الدومين يصير هنا رابطك. لا تطبع الرمز قبلها.</p>
+    <p class="muted" style="margin:0;font-size:14px">هذا الرابط اللي داخل الرمز. لو غيرته، الرموز المطبوعة ما تفتح المنيو.</p>
     <p style="margin:0" dir="ltr" class="num">${esc(url)}</p></div>
   <div class="qrbox">
     <div class="stand" id="stand"><div class="mark">${esc(c.logoText || tr(c.name, 'en'))}</div><div class="q">${qrSvg(url)}</div><div><b>امسح الكود وتصفح المنيو</b><br><small>Scan to view our menu</small></div><small>${esc(tr(c.name, 'ar'))} · ${esc(tr(c.city, 'ar'))}</small></div>
-    <div class="box"><h3>التحميل والطباعة</h3>
+    <div class="box" id="dlbox"><h3>التحميل والطباعة</h3>
       <button class="btn" id="cp">${icon('copy')}نسخ الرابط</button>
       <button class="btn" id="png">${icon('qr')}تحميل الرمز PNG</button>
       <button class="btn" id="svg">${icon('qr')}تحميل الرمز SVG للمطبعة</button>
@@ -426,6 +426,13 @@ function qr() {
     dl(cv.toDataURL('image/png'), `qr-${c.slug}.png`);
   };
   $('#pr').onclick = () => { try { window.print(); } catch (e) { toast('الطباعة تشتغل في الموقع الحقيقي'); } };
+  // تصميم الفرع الجاهز A4 (ملف PDF في مجلد qr) يطلع زر له لو موجود
+  const a4 = `qr/${c.slug}-a4.pdf`;
+  fetch(a4, { method: 'HEAD', cache: 'no-store' }).then(r => {
+    if (!r.ok || !$('#dlbox') || branch() !== c) return;
+    $('#pr').classList.remove('pri');
+    $('#dlbox h3').insertAdjacentHTML('afterend', `<a class="btn pri" href="${a4}" target="_blank" rel="noopener">${icon('qr')}تصميم A4 للطباعة</a>`);
+  }).catch(() => {});
 }
 
 // ===== يحتاج مراجعة =====
