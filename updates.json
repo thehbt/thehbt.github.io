@@ -1006,5 +1006,137 @@
     }
    }
   ]
+ },
+ {
+  "id": "2026-12-18-mixice-cups",
+  "title": "صور أكواب مكس آيس للقهوة ومشروبات الحليب",
+  "items": [
+   {
+    "id": "latte",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "mixice-latte-a"
+     }
+    }
+   },
+   {
+    "id": "pistl_h",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "mixice-latte-a"
+     }
+    }
+   },
+   {
+    "id": "capp",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "mixice-latte-b"
+     }
+    }
+   },
+   {
+    "id": "span_h",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "mixice-latte-b"
+     }
+    }
+   },
+   {
+    "id": "wrf0cdq",
+    "avail": {
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "mixice-latte-b"
+     },
+     "thehbt": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "tf0oyig",
+    "avail": {
+     "mixice": {
+      "on": false,
+      "out": false,
+      "img": "mixice-latte-a"
+     },
+     "thehbt": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "cotd",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "mixice-hot-coffee"
+     }
+    }
+   },
+   {
+    "id": "v60",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "mixice-hot-coffee"
+     }
+    }
+   },
+   {
+    "id": "v60c",
+    "avail": {
+     "thehbt": {
+      "on": true,
+      "out": false
+     },
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "mixice-iced-coffee"
+     }
+    }
+   }
+  ]
  }
 ]
