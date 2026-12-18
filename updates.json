@@ -745,5 +745,210 @@
     "after": "mblue"
    }
   ]
+ },
+ {
+  "id": "2026-12-18-fill",
+  "title": "وصف وسعرات ومسببات حساسية للأصناف الناقصة، وصورة كوب القهوة السعودية",
+  "items": [
+   {
+    "id": "london",
+    "desc": {
+     "ar": "طبقات من كيك الشوكولاتة الطري، يُسكب عليها صوص الشوكولاتة الدافئ لحظة التقديم",
+     "en": "Soft layers of chocolate cake, finished with warm chocolate sauce poured just before serving"
+    },
+    "cal": 480,
+    "calBasis": null,
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk"
+    ],
+    "review": "الوصف والسعرات ومسببات الحساسية تقديرية من الوصفات المعتادة، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "honey",
+    "desc": {
+     "ar": "كيكة العسل الروسية الأصيلة: طبقات رقيقة من كيك العسل المحمّص تتخللها كريمة ناعمة",
+     "en": "The classic Russian honey cake: thin layers of toasted honey sponge with silky cream"
+    },
+    "cal": 420,
+    "calBasis": null,
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk"
+    ],
+    "review": "الوصف والسعرات ومسببات الحساسية تقديرية من الوصفات المعتادة، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "milkcake",
+    "desc": {
+     "ar": "حلى الحليب المحموس بنكهته المحمّصة الدافئة وقوامه الكريمي الناعم",
+     "en": "Toasted milk dessert with a warm caramel note and a silky, creamy texture"
+    },
+    "cal": 380,
+    "calBasis": null,
+    "allergens": [
+     "milk",
+     "gluten",
+     "eggs"
+    ],
+    "review": "الوصف والسعرات ومسببات الحساسية تقديرية من الوصفات المعتادة، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "pecan",
+    "desc": {
+     "ar": "كيك البيكان الطري بصوص الكراميل الغني وحبات البيكان المحمّصة",
+     "en": "Soft pecan cake with rich caramel sauce and toasted pecans"
+    },
+    "cal": 480,
+    "calBasis": null,
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk",
+     "nuts"
+    ],
+    "review": "الوصف والسعرات ومسببات الحساسية تقديرية من الوصفات المعتادة، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "b9yucqk",
+    "desc": {
+     "ar": "كيكة شوكولاتة دافئة تغمرها غيمة من الكريمة البيضاء الناعمة، تنساب على أطرافها",
+     "en": "Warm chocolate cake under a soft cloud of white cream that melts down its sides"
+    },
+    "cal": 450,
+    "calBasis": null,
+    "review": "الوصف والسعرات ومسببات الحساسية تقديرية من الوصفات المعتادة، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "tmp768f",
+    "desc": {
+     "ar": "طبقات هشة من البسكويت والكريمة مع صوص التوت، تكسوها طبقة من الشوكولاتة بالحليب",
+     "en": "Crisp layers of biscuit and cream with berry sauce, coated in milk chocolate"
+    },
+    "cal": 420,
+    "calBasis": null,
+    "review": "الوصف والسعرات ومسببات الحساسية تقديرية من الوصفات المعتادة، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "uj4o0d9",
+    "desc": {
+     "ar": "الحنيني الدافئ بالتمر والهيل، تعلوه كريمة برولية بوجه سكر محروق مقرمش، ويُقدَّم في فخّارة",
+     "en": "Warm hanini of dates and cardamom, topped with brûlée custard and a crackling caramelized sugar crust, served in a clay pot"
+    },
+    "cal": 420,
+    "calBasis": null,
+    "allergens": [
+     "gluten",
+     "milk",
+     "eggs"
+    ],
+    "review": "الوصف والسعرات ومسببات الحساسية تقديرية من الوصفات المعتادة، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "banana",
+    "desc": {
+     "ar": "طبقات من كريمة الفانيلا والموز الطازج والبسكويت، بوجه كراميل محروق",
+     "en": "Layers of vanilla cream, fresh banana and biscuit, finished with a caramelized top"
+    },
+    "review": "الوصف والسعرات ومسببات الحساسية تقديرية من الوصفات المعتادة، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "chocchip",
+    "desc": {
+     "ar": "حلى الشوكولاتة الغني بقطع الشوكولاتة، يُقدَّم دافئاً مع فتات مقرمش",
+     "en": "Rich chocolate dessert studded with chocolate chips, served warm with a crunchy crumble"
+    },
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk"
+    ],
+    "review": "الوصف والسعرات ومسببات الحساسية تقديرية من الوصفات المعتادة، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "0dwv7qa",
+    "desc": {
+     "ar": "دبل إسبريسو يُخفق مع الثلج حتى تتكوّن رغوة مخملية كثيفة، ويُقدَّم بارداً على الثلج",
+     "en": "A double espresso whipped with ice into a thick, velvety foam, served over ice"
+    },
+    "cal": 5,
+    "calBasis": null,
+    "caffeine": 126,
+    "allergens": [],
+    "review": "اعتبرته فريدو إسبريسو. السعرات والكافيين تقديرية، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "9oah9yp",
+    "cal": 110,
+    "calBasis": null,
+    "review": "السعرات تقديرية لكوب محلّى، تعتمد على كمية السكر في وصفتكم"
+   },
+   {
+    "id": "dallah",
+    "cal": 10,
+    "calBasis": null,
+    "review": "السعرات تقديرية للدلة كاملة بدون سكر"
+   },
+   {
+    "id": "nut",
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk",
+     "nuts",
+     "soy"
+    ]
+   },
+   {
+    "id": "hotc",
+    "allergens": [
+     "milk"
+    ]
+   },
+   {
+    "id": "ftoast",
+    "allergens": [
+     "gluten",
+     "eggs",
+     "milk"
+    ]
+   },
+   {
+    "id": "mblue",
+    "allergens": [
+     "sulphites"
+    ]
+   },
+   {
+    "id": "mpeach",
+    "allergens": [
+     "sulphites"
+    ]
+   },
+   {
+    "id": "chewy",
+    "allergens": [
+     "milk",
+     "eggs",
+     "nuts",
+     "gluten"
+    ]
+   },
+   {
+    "id": "pist",
+    "allergens": [
+     "eggs",
+     "gluten",
+     "nuts",
+     "milk"
+    ]
+   },
+   {
+    "id": "saudi",
+    "img": "saudi-coffee-cup"
+   }
+  ]
  }
 ]
