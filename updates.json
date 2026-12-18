@@ -1184,5 +1184,45 @@
     ]
    }
   ]
+ },
+ {
+  "id": "2026-12-18-keeta",
+  "title": "روابط كيتا للفرعين",
+  "branches": [
+   {
+    "id": "thehbt",
+    "delivery": [
+     {
+      "name": "هنقرستيشن",
+      "url": "https://hungerstation.com/sa-ar/restaurants/regions/Shawarma/al-khobar/the-hbt-162717"
+     },
+     {
+      "name": "كيتا",
+      "url": "https://url.mykeeta.com/TAfSPE9z"
+     },
+     {
+      "name": "نقطة",
+      "url": ""
+     }
+    ]
+   },
+   {
+    "id": "mixice",
+    "delivery": [
+     {
+      "name": "هنقرستيشن",
+      "url": "https://hungerstation.com/sa-ar/restaurant/al-jubail/al-fanateer/23142"
+     },
+     {
+      "name": "كيتا",
+      "url": "https://url.mykeeta.com/PC1Cxevz"
+     },
+     {
+      "name": "نينجا",
+      "url": "https://ninja.go.link/restaurants?restaurantId=2247"
+     }
+    ]
+   }
+  ]
  }
 ]
