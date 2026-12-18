@@ -970,5 +970,41 @@
     "img": "saudi-coffee"
    }
   ]
+ },
+ {
+  "id": "2026-12-18-fw-cortado-img",
+  "title": "صورة كوب اللاتيه للفلات وايت والكورتادو",
+  "items": [
+   {
+    "id": "wrf0cdq",
+    "img": "latte",
+    "avail": {
+     "mixice": {
+      "on": true,
+      "out": false,
+      "img": "-"
+     },
+     "thehbt": {
+      "on": true,
+      "out": false
+     }
+    }
+   },
+   {
+    "id": "tf0oyig",
+    "img": "latte",
+    "avail": {
+     "mixice": {
+      "on": false,
+      "out": false,
+      "img": "-"
+     },
+     "thehbt": {
+      "on": true,
+      "out": false
+     }
+    }
+   }
+  ]
  }
 ]
