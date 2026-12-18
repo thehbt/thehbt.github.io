@@ -6,14 +6,14 @@ const T = {
     open: 'مفتوح الآن', closed: 'مغلق الآن', closes: 'يقفل', opens: 'يفتح', loc: 'الموقع', insta: 'إنستقرام', wa: 'واتساب', call: 'اتصال',
     noMilk: 'بدون حليب', noGluten: 'بدون جلوتين', noNuts: 'بدون مكسرات', light: 'أقل من 300 سعرة', none: 'ما فيه أصناف تطابق بحثك',
     items: 'صنف', alg: 'مسببات الحساسية', algNone: 'لا توجد مسببات حساسية مسجلة لهذا الصنف', algAsk: 'اسأل الكاشير عن مسببات الحساسية لهذا الصنف',
-    ingr: 'المكونات', size: 'الحجم', req: 'اختيار إجباري', choose: 'اختر', upto: 'حتى', total: 'السعر مع اختياراتك', from: 'من', per: { '100g': 'لكل 100 غ', '100ml': 'لكل 100 مل' }, salt: 'هذا الصنف عالي الملح', nutr: 'التحليل الغذائي', carb: 'الكربوهيدرات', fat: 'الدهون', prot: 'البروتين', gr: 'غ',
+    ingr: 'المكونات', size: 'الحجم', req: 'اختيار إجباري', choose: 'اختر', upto: 'حتى', total: 'السعر مع اختياراتك', from: 'من', per: { '100g': 'لكل 100 غ', '100ml': 'لكل 100 مل' }, salt: 'هذا الصنف عالي الملح', nutr: 'التحليل الغذائي', carb: 'الكربوهيدرات', fat: 'الدهون', prot: 'البروتين', gr: 'غ', freeTag: 'مجاني', freeN: n => n === 1 ? 'الأول مجاني' : 'أول ' + n + ' مجانية',
     vat: 'الأسعار شاملة ضريبة القيمة المضافة 15%', daily: 'يحتاج البالغ في المتوسط 2000 سعرة حرارية يومياً، وقد تختلف الاحتياجات من شخص لآخر.',
     hours: 'أوقات العمل', branch: 'الفرع', deliv: 'اطلب توصيل', more: 'بقية الفروع', lang: 'EN', note: 'السعرات تقريبية وتختلف حسب الإضافات.' },
   en: { search: 'Search the menu', cal: 'kcal', kcal: 'Calories', price: 'Price', caf: 'Caffeine', mg: 'mg', out: 'Sold out',
     open: 'Open now', closed: 'Closed now', closes: 'Closes', opens: 'Opens', loc: 'Location', insta: 'Instagram', wa: 'WhatsApp', call: 'Call',
     noMilk: 'No milk', noGluten: 'No gluten', noNuts: 'No nuts', light: 'Under 300 kcal', none: 'Nothing matches your search',
     items: 'items', alg: 'Allergens', algNone: 'No allergens recorded for this item', algAsk: 'Ask the cashier about allergens in this item',
-    ingr: 'Ingredients', size: 'Size', req: 'Required', choose: 'Choose', upto: 'up to', total: 'Price with your choices', from: 'from', per: { '100g': 'per 100 g', '100ml': 'per 100 ml' }, salt: 'This item is high in salt', nutr: 'Nutrition', carb: 'Carbs', fat: 'Fat', prot: 'Protein', gr: 'g',
+    ingr: 'Ingredients', size: 'Size', req: 'Required', choose: 'Choose', upto: 'up to', total: 'Price with your choices', from: 'from', per: { '100g': 'per 100 g', '100ml': 'per 100 ml' }, salt: 'This item is high in salt', nutr: 'Nutrition', carb: 'Carbs', fat: 'Fat', prot: 'Protein', gr: 'g', freeTag: 'Free', freeN: n => n === 1 ? 'first one free' : 'first ' + n + ' free',
     vat: 'Prices include 15% VAT', daily: 'Adults need about 2,000 calories a day on average; needs vary from person to person.',
     hours: 'Opening hours', branch: 'Branch', deliv: 'Order delivery', more: 'Other branches', lang: 'ع', note: 'Calories are approximate and change with add-ons.' }
 };
@@ -162,16 +162,16 @@ function openItem(id) {
       <button class="x" id="close" aria-label="إغلاق">${icon('x')}</button></div>
     <div class="body">
       <div><h2>${esc(tr(it.name, lang))}</h2>${tr(it.desc, lang) ? `<p class="desc">${esc(tr(it.desc, lang))}</p>` : ''}</div>
+      ${it.soldOut ? `<p class="warn">${t.out}</p>` : ''}
+      ${sizes.length ? `<div class="opt" data-g="size"><h3>${t.size}</h3>${sizes.map((s, i) => `<label><input type="radio" name="size" value="${esc(s.id)}" ${i ? '' : 'checked'}><span>${esc(tr(s.name, lang))}</span><em>${money(s.price, lang)}${has(s.cal) ? ` · <span class="num">${+s.cal}</span> ${t.cal}` : ''}</em></label>`).join('')}</div>` : ''}
+      ${groups.map(g => `<div class="opt" data-g="${esc(g.id)}"><h3>${esc(tr(g.name, lang))}<small>${g.min ? t.req + ' · ' : ''}${g.free ? t.freeN(+g.free) + ' · ' : ''}${t.upto} <span class="num">${g.max || g.options.length}</span></small></h3>
+        ${g.options.map(o => `<label><input type="checkbox" data-g="${esc(g.id)}" value="${esc(o.id)}"><span>${esc(tr(o.name, lang))}</span><em><span class="op" data-p="${+o.price || 0}">${has(o.price) && +o.price ? '+' + money(o.price, lang) : ''}</span>${has(o.cal) ? ` · <span class="num">${+o.cal}</span> ${t.cal}` : ''}</em></label>`).join('')}</div>`).join('')}
       <div class="facts">
         <div><small>${t.price}</small><b>${fromPrice(it, lang)}</b></div>
         ${has(it.cal) ? `<div><small>${t.kcal}</small><b><span class="num">${+it.cal}</span></b> <small style="display:inline">${t.cal}${per(it, lang)}</small></div>` : ''}
         ${has(it.caffeine) ? `<div><small>${t.caf}</small><b><span class="num">${+it.caffeine}</span></b> <small style="display:inline">${t.mg}</small></div>` : ''}
       </div>
       ${nutr}
-      ${it.soldOut ? `<p class="warn">${t.out}</p>` : ''}
-      ${sizes.length ? `<div class="opt" data-g="size"><h3>${t.size}</h3>${sizes.map((s, i) => `<label><input type="radio" name="size" value="${esc(s.id)}" ${i ? '' : 'checked'}><span>${esc(tr(s.name, lang))}</span><em>${money(s.price, lang)}${has(s.cal) ? ` · <span class="num">${+s.cal}</span> ${t.cal}` : ''}</em></label>`).join('')}</div>` : ''}
-      ${groups.map(g => `<div class="opt" data-g="${esc(g.id)}"><h3>${esc(tr(g.name, lang))}<small>${g.min ? t.req + ' · ' : ''}${t.upto} <span class="num">${g.max || g.options.length}</span></small></h3>
-        ${g.options.map(o => `<label><input type="checkbox" data-g="${esc(g.id)}" value="${esc(o.id)}"><span>${esc(tr(o.name, lang))}</span><em>${has(o.price) && +o.price ? '+' + money(o.price, lang) : ''}${has(o.cal) ? ` · <span class="num">${+o.cal}</span> ${t.cal}` : ''}</em></label>`).join('')}</div>`).join('')}
       <div><h3 style="margin:0 0 8px;font-size:16px">${t.alg}</h3>${alg}</div>
       ${tr(it.ingredients, lang) ? `<div><h3 style="margin:0 0 6px;font-size:16px">${t.ingr}</h3><p class="note">${esc(tr(it.ingredients, lang))}</p></div>` : ''}
       ${it.highSalt ? `<p class="warn">${t.salt}</p>` : ''}
@@ -180,15 +180,25 @@ function openItem(id) {
   const calc = () => {
     const sz = sizes.find(s => s.id === sel.size);
     let p = +(sz ? sz.price : it.price) || 0, cal = has(sz ? sz.cal : it.cal) ? +(sz ? sz.cal : it.cal) : null;
-    groups.forEach(g => (sel.opts[g.id] || []).forEach(oid => {
+    const freeIds = g => new Set((sel.opts[g.id] || []).map(id => g.options.find(x => x.id === id)).filter(Boolean)
+      .sort((a, b) => (+b.price || 0) - (+a.price || 0)).slice(0, +g.free || 0).map(o => o.id));
+    groups.forEach(g => { const fr = freeIds(g); (sel.opts[g.id] || []).forEach(oid => {
       const o = g.options.find(x => x.id === oid); if (!o) return;
-      p += +o.price || 0; cal = cal !== null && has(o.cal) ? cal + +o.cal : (has(o.cal) ? cal : null);
-    }));
+      if (!fr.has(oid)) p += +o.price || 0; cal = cal !== null && has(o.cal) ? cal + +o.cal : (has(o.cal) ? cal : null);
+    }); });
     dlg.querySelector('#tot').innerHTML = money(p, lang) + (cal !== null ? ` · <span class="num">${cal}</span> ${t.cal}${sz ? '' : per(it, lang)}` : '');
     groups.forEach(g => {
       const n = (sel.opts[g.id] || []).length, box = dlg.querySelector(`.opt[data-g="${CSS.escape(g.id)}"]`);
       box.classList.toggle('bad', n < (g.min || 0));
       box.querySelectorAll('input').forEach(i => { i.disabled = !i.checked && g.max && n >= g.max; });
+      if (+g.free) {
+        const fr = freeIds(g);
+        box.querySelectorAll('label').forEach(l => {
+          const i = l.querySelector('input'), sp = l.querySelector('.op'), pr = +sp.dataset.p;
+          const free = i.checked ? fr.has(i.value) : n < +g.free;
+          sp.innerHTML = free ? t.freeTag : (pr ? '+' + money(pr, lang) : '');
+        });
+      }
     });
   };
   dlg.onchange = e => {

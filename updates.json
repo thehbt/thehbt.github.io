@@ -516,5 +516,81 @@
     }
    }
   ]
+ },
+ {
+  "id": "2026-12-18-sauce",
+  "title": "الصوصات: أول صوص مجاني وكل إضافة 4 ريال، وإضافة كندر",
+  "groups": [
+   {
+    "id": "sauce",
+    "name": {
+     "ar": "اختر الصوص",
+     "en": "Choose your sauce"
+    },
+    "min": 1,
+    "max": 5,
+    "free": 1,
+    "options": [
+     {
+      "id": "nutella",
+      "name": {
+       "ar": "نوتيلا",
+       "en": "Nutella"
+      },
+      "price": 4,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "lotus",
+      "name": {
+       "ar": "لوتس",
+       "en": "Lotus"
+      },
+      "price": 4,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "pistachio",
+      "name": {
+       "ar": "بستاشيو",
+       "en": "Pistachio"
+      },
+      "price": 4,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "kinder",
+      "name": {
+       "ar": "كندر",
+       "en": "Kinder"
+      },
+      "price": 4,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "belgian",
+      "name": {
+       "ar": "شوكولاتة بلجيكية",
+       "en": "Belgian chocolate"
+      },
+      "price": 4,
+      "cal": null,
+      "visible": true
+     }
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "souffle",
+    "groups": [
+     "sauce"
+    ]
+   }
+  ]
  }
 ]

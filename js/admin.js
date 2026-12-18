@@ -305,11 +305,12 @@ function cats() {
 function groups() {
   const P = $('#panel'), G = C().groups;
   const draw = () => {
-    P.innerHTML = `<h2>الإضافات والصوصات</h2><p class="lead">كل مجموعة تقدر تربطها بأي صنف من نافذة تعديله. «أقل عدد» 1 يعني الاختيار إجباري.</p>
+    P.innerHTML = `<h2>الإضافات والصوصات</h2><p class="lead">كل مجموعة تقدر تربطها بأي صنف من نافذة تعديله. «أقل عدد» 1 يعني الاختيار إجباري. «كم اختيار مجاني» 1 يعني أول اختيار ببلاش والباقي بسعره.</p>
     <div class="list">${G.map((g, gi) => `<div class="box">
       <div class="f2"><label class="fld"><span>اسم المجموعة</span><input data-g="${gi}" data-k="name" value="${esc(g.name.ar)}"></label>
         <label class="fld"><span>أقل عدد</span><input type="number" min="0" data-g="${gi}" data-k="min" value="${g.min || 0}"></label>
-        <label class="fld"><span>أكثر عدد</span><input type="number" min="1" data-g="${gi}" data-k="max" value="${g.max || g.options.length}"></label></div>
+        <label class="fld"><span>أكثر عدد</span><input type="number" min="1" data-g="${gi}" data-k="max" value="${g.max || g.options.length}"></label>
+        <label class="fld"><span>كم اختيار مجاني</span><input type="number" min="0" data-g="${gi}" data-k="free" value="${g.free || 0}"></label></div>
       <p class="muted" style="margin:0;font-size:14px">مربوطة بـ: ${C().items.filter(it => it.groups.includes(g.id)).map(it => esc(tr(it.name, 'ar'))).join('، ') || 'ولا صنف'}</p>
       <div class="list">${g.options.map((o, oi) => `<div class="mini"><input data-g="${gi}" data-o="${oi}" data-k="name" value="${esc(o.name.ar)}" aria-label="الخيار"><input type="number" step="0.5" data-g="${gi}" data-o="${oi}" data-k="price" value="${has(o.price) ? o.price : ''}" placeholder="+السعر" aria-label="السعر"><input type="number" data-g="${gi}" data-o="${oi}" data-k="cal" value="${has(o.cal) ? o.cal : ''}" placeholder="السعرات" aria-label="السعرات"><button class="btn sm danger" data-rmo="${gi}:${oi}" aria-label="حذف">${icon('trash')}</button></div>`).join('')}</div>
       <div class="checks"><button class="btn sm" data-addo="${gi}">${icon('plus')}خيار</button><button class="btn sm danger" data-rmg="${gi}">حذف المجموعة</button></div></div>`).join('')}</div>
