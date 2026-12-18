@@ -6,14 +6,14 @@ const T = {
     open: 'مفتوح الآن', closed: 'مغلق الآن', closes: 'يقفل', opens: 'يفتح', loc: 'الموقع', insta: 'إنستقرام', wa: 'واتساب', call: 'اتصال',
     noMilk: 'بدون حليب', noGluten: 'بدون جلوتين', noNuts: 'بدون مكسرات', light: 'أقل من 300 سعرة', none: 'ما فيه أصناف تطابق بحثك',
     items: 'صنف', alg: 'مسببات الحساسية', algNone: 'لا توجد مسببات حساسية مسجلة لهذا الصنف', algAsk: 'اسأل الكاشير عن مسببات الحساسية لهذا الصنف',
-    ingr: 'المكونات', size: 'الحجم', req: 'اختيار إجباري', choose: 'اختر', upto: 'حتى', total: 'السعر مع اختياراتك', from: 'من', per: { '100g': 'لكل 100 غ', '100ml': 'لكل 100 مل' }, salt: 'هذا الصنف عالي الملح',
+    ingr: 'المكونات', size: 'الحجم', req: 'اختيار إجباري', choose: 'اختر', upto: 'حتى', total: 'السعر مع اختياراتك', from: 'من', per: { '100g': 'لكل 100 غ', '100ml': 'لكل 100 مل' }, salt: 'هذا الصنف عالي الملح', nutr: 'التحليل الغذائي', carb: 'الكربوهيدرات', fat: 'الدهون', prot: 'البروتين', gr: 'غ',
     vat: 'الأسعار شاملة ضريبة القيمة المضافة 15%', daily: 'يحتاج البالغ في المتوسط 2000 سعرة حرارية يومياً، وقد تختلف الاحتياجات من شخص لآخر.',
     hours: 'أوقات العمل', branch: 'الفرع', deliv: 'اطلب توصيل', more: 'بقية الفروع', lang: 'EN', note: 'السعرات تقريبية وتختلف حسب الإضافات.' },
   en: { search: 'Search the menu', cal: 'kcal', kcal: 'Calories', price: 'Price', caf: 'Caffeine', mg: 'mg', out: 'Sold out',
     open: 'Open now', closed: 'Closed now', closes: 'Closes', opens: 'Opens', loc: 'Location', insta: 'Instagram', wa: 'WhatsApp', call: 'Call',
     noMilk: 'No milk', noGluten: 'No gluten', noNuts: 'No nuts', light: 'Under 300 kcal', none: 'Nothing matches your search',
     items: 'items', alg: 'Allergens', algNone: 'No allergens recorded for this item', algAsk: 'Ask the cashier about allergens in this item',
-    ingr: 'Ingredients', size: 'Size', req: 'Required', choose: 'Choose', upto: 'up to', total: 'Price with your choices', from: 'from', per: { '100g': 'per 100 g', '100ml': 'per 100 ml' }, salt: 'This item is high in salt',
+    ingr: 'Ingredients', size: 'Size', req: 'Required', choose: 'Choose', upto: 'up to', total: 'Price with your choices', from: 'from', per: { '100g': 'per 100 g', '100ml': 'per 100 ml' }, salt: 'This item is high in salt', nutr: 'Nutrition', carb: 'Carbs', fat: 'Fat', prot: 'Protein', gr: 'g',
     vat: 'Prices include 15% VAT', daily: 'Adults need about 2,000 calories a day on average; needs vary from person to person.',
     hours: 'Opening hours', branch: 'Branch', deliv: 'Order delivery', more: 'Other branches', lang: 'ع', note: 'Calories are approximate and change with add-ons.' }
 };
@@ -155,6 +155,8 @@ function openItem(id) {
   const alg = Array.isArray(it.allergens)
     ? (it.allergens.length ? `<div class="alg">${it.allergens.map(a => `<span>${esc(allergenName(a, lang))}</span>`).join('')}</div>` : `<p class="note">${t.algNone}</p>`)
     : `<p class="note">${t.algAsk}</p>`;
+  const nk = [['carb', t.carb], ['fat', t.fat], ['protein', t.prot]].filter(([k]) => has(it.nutr?.[k]));
+  const nutr = nk.length ? `<div><h3 style="margin:0 0 8px;font-size:16px">${t.nutr}${per(it, lang)}</h3><div class="facts">${nk.map(([k, n]) => `<div><small>${n}</small><b><span class="num">${+it.nutr[k]}</span></b> <small style="display:inline">${t.gr}</small></div>`).join('')}</div></div>` : '';
   dlg.innerHTML = `<div class="scroll">
     <div class="pic">${src ? `<img src="${esc(src)}" alt="${esc(tr(it.name, lang))}">` : `<div class="noimg">${icon(/cold|hot/.test(it.cat) ? 'cup' : 'cake', '')}</div>`}
       <button class="x" id="close" aria-label="إغلاق">${icon('x')}</button></div>
@@ -165,6 +167,7 @@ function openItem(id) {
         ${has(it.cal) ? `<div><small>${t.kcal}</small><b><span class="num">${+it.cal}</span></b> <small style="display:inline">${t.cal}${per(it, lang)}</small></div>` : ''}
         ${has(it.caffeine) ? `<div><small>${t.caf}</small><b><span class="num">${+it.caffeine}</span></b> <small style="display:inline">${t.mg}</small></div>` : ''}
       </div>
+      ${nutr}
       ${it.soldOut ? `<p class="warn">${t.out}</p>` : ''}
       ${sizes.length ? `<div class="opt" data-g="size"><h3>${t.size}</h3>${sizes.map((s, i) => `<label><input type="radio" name="size" value="${esc(s.id)}" ${i ? '' : 'checked'}><span>${esc(tr(s.name, lang))}</span><em>${money(s.price, lang)}${has(s.cal) ? ` · <span class="num">${+s.cal}</span> ${t.cal}` : ''}</em></label>`).join('')}</div>` : ''}
       ${groups.map(g => `<div class="opt" data-g="${esc(g.id)}"><h3>${esc(tr(g.name, lang))}<small>${g.min ? t.req + ' · ' : ''}${t.upto} <span class="num">${g.max || g.options.length}</span></small></h3>
