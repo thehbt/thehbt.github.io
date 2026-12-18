@@ -1,0 +1,280 @@
+[
+ {
+  "id": "2026-12-18-coffee",
+  "title": "تفاصيل V60 وقهوة اليوم والأصناف الجديدة",
+  "groups": [
+   {
+    "id": "bean",
+    "name": {
+     "ar": "نوع البن",
+     "en": "Coffee origin"
+    },
+    "min": 1,
+    "max": 1,
+    "options": [
+     {
+      "id": "ethiopia",
+      "name": {
+       "ar": "إثيوبي",
+       "en": "Ethiopian"
+      },
+      "price": 0,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "colombia",
+      "name": {
+       "ar": "كولومبي",
+       "en": "Colombian"
+      },
+      "price": 0,
+      "cal": null,
+      "visible": true
+     },
+     {
+      "id": "yemen",
+      "name": {
+       "ar": "يمني",
+       "en": "Yemeni"
+      },
+      "price": 6,
+      "cal": null,
+      "visible": true
+     }
+    ]
+   }
+  ],
+  "items": [
+   {
+    "id": "v60",
+    "price": 15,
+    "sizes": [
+     {
+      "id": "s9",
+      "name": {
+       "ar": "صغير 9 أونصة",
+       "en": "Small 9 oz"
+      },
+      "price": 15,
+      "cal": 3
+     },
+     {
+      "id": "l12",
+      "name": {
+       "ar": "كبير 12 أونصة",
+       "en": "Large 12 oz"
+      },
+      "price": 18,
+      "cal": 4
+     }
+    ],
+    "groups": [
+     "bean"
+    ],
+    "desc": {
+     "ar": "قهوة مختصة مقطّرة يدويًا بطريقة V60، اختر البن: إثيوبي أو كولومبي أو يمني",
+     "en": "Specialty coffee hand-brewed on a V60. Choose Ethiopian, Colombian or Yemeni beans"
+    },
+    "cal": 3,
+    "caffeine": 110,
+    "allergens": [],
+    "ingredients": {
+     "ar": "بن مختص مطحون طازج، ماء",
+     "en": "Freshly ground specialty coffee, water"
+    },
+    "review": "السعرات والكافيين تقديرية حسب الوصفة القياسية، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "v60c",
+    "price": 15,
+    "sizes": [
+     {
+      "id": "s9",
+      "name": {
+       "ar": "صغير 9 أونصة",
+       "en": "Small 9 oz"
+      },
+      "price": 15,
+      "cal": 3
+     },
+     {
+      "id": "l12",
+      "name": {
+       "ar": "كبير 12 أونصة",
+       "en": "Large 12 oz"
+      },
+      "price": 18,
+      "cal": 4
+     }
+    ],
+    "groups": [
+     "bean"
+    ],
+    "desc": {
+     "ar": "قهوة V60 مقطّرة يدويًا على الثلج، اختر البن: إثيوبي أو كولومبي أو يمني",
+     "en": "V60 coffee hand-brewed over ice. Choose Ethiopian, Colombian or Yemeni beans"
+    },
+    "cal": 3,
+    "caffeine": 110,
+    "allergens": [],
+    "ingredients": {
+     "ar": "بن مختص مطحون طازج، ماء، ثلج",
+     "en": "Freshly ground specialty coffee, water, ice"
+    },
+    "review": "السعرات والكافيين تقديرية حسب الوصفة القياسية، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "cotd",
+    "price": 9,
+    "sizes": [
+     {
+      "id": "s9",
+      "name": {
+       "ar": "صغير 9 أونصة",
+       "en": "Small 9 oz"
+      },
+      "price": 9,
+      "cal": 3
+     },
+     {
+      "id": "l12",
+      "name": {
+       "ar": "كبير 12 أونصة",
+       "en": "Large 12 oz"
+      },
+      "price": 12,
+      "cal": 4
+     }
+    ],
+    "desc": {
+     "ar": "قهوة اليوم المقطّرة من البن الكولومبي",
+     "en": "Drip coffee of the day, Colombian beans"
+    },
+    "cal": 3,
+    "caffeine": 95,
+    "allergens": [],
+    "ingredients": {
+     "ar": "بن كولومبي، ماء",
+     "en": "Colombian coffee, water"
+    },
+    "review": "السعرات والكافيين تقديرية حسب الوصفة القياسية، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "f8jm0d2",
+    "cat": "hot",
+    "name": {
+     "ar": "دبل اسبرسو",
+     "en": "Double espresso"
+    },
+    "desc": {
+     "ar": "جرعتان مركّزتان من الإسبريسو",
+     "en": "Two concentrated shots of espresso"
+    },
+    "cal": 5,
+    "caffeine": 126,
+    "allergens": [],
+    "ingredients": {
+     "ar": "إسبريسو",
+     "en": "Espresso"
+    },
+    "img": "espresso",
+    "review": "السعرات والكافيين تقديرية حسب الوصفة القياسية، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "wrf0cdq",
+    "cat": "hot",
+    "name": {
+     "ar": "فلات وايت",
+     "en": "Flat white"
+    },
+    "desc": {
+     "ar": "جرعتان من الإسبريسو مع حليب مبخّر ناعم وطبقة رغوة رقيقة",
+     "en": "Double espresso with velvety steamed milk and a thin layer of foam"
+    },
+    "cal": 80,
+    "caffeine": 126,
+    "allergens": [
+     "milk"
+    ],
+    "ingredients": {
+     "ar": "إسبريسو، حليب",
+     "en": "Espresso, milk"
+    },
+    "review": "السعرات والكافيين تقديرية حسب الوصفة القياسية، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "tf0oyig",
+    "cat": "hot",
+    "name": {
+     "ar": "كورتادو",
+     "en": "Cortado"
+    },
+    "desc": {
+     "ar": "إسبريسو مع كمية مساوية من الحليب المبخّر",
+     "en": "Espresso cut with an equal amount of steamed milk"
+    },
+    "cal": 45,
+    "caffeine": 126,
+    "allergens": [
+     "milk"
+    ],
+    "ingredients": {
+     "ar": "إسبريسو، حليب",
+     "en": "Espresso, milk"
+    },
+    "review": "السعرات والكافيين تقديرية حسب الوصفة القياسية، راجعها لو وصفتكم تختلف"
+   },
+   {
+    "id": "9oah9yp",
+    "name": {
+     "ar": "كركادية",
+     "en": "Iced hibiscus"
+    },
+    "desc": {
+     "ar": "منقوع الكركديه البارد المنعش",
+     "en": "Refreshing cold hibiscus infusion"
+    },
+    "caffeine": 0,
+    "allergens": [],
+    "ingredients": {
+     "ar": "زهور الكركديه، ماء، سكر، ثلج",
+     "en": "Hibiscus flowers, water, sugar, ice"
+    },
+    "review": "السعرات ناقصة: تعتمد على كمية السكر في الوصفة"
+   },
+   {
+    "id": "0dwv7qa",
+    "name": {
+     "ar": "ألفريدو",
+     "en": "Alfredo"
+    },
+    "review": "الوصف والمكونات والسعرات ناقصة"
+   },
+   {
+    "id": "b9yucqk",
+    "name": {
+     "ar": "كلاودي كيك",
+     "en": "Cloudy cake"
+    },
+    "review": "الوصف والمكونات والسعرات ناقصة"
+   },
+   {
+    "id": "tmp768f",
+    "name": {
+     "ar": "بيري بيري",
+     "en": "Berry Berry"
+    },
+    "review": "الوصف والمكونات والسعرات ناقصة"
+   },
+   {
+    "id": "uj4o0d9",
+    "name": {
+     "ar": "حنيني برولية",
+     "en": "Hanini brûlée"
+    },
+    "review": "الوصف والمكونات والسعرات ناقصة"
+   }
+  ]
+ }
+]

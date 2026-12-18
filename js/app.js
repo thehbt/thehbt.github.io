@@ -1,6 +1,7 @@
 // يوجّه الصفحة حسب الرابط: #admin للوحة التحكم، #اسم-المقهى للمنيو، وبدونها صفحة اختيار الفرع
 import { store } from './store.js';
 import { showMenu, showPicker } from './menu.js';
+import { loadWithUpdates } from './updates.js';
 
 const app = document.getElementById('app');
 
@@ -13,7 +14,7 @@ async function route() {
     return showAdmin(app);
   }
   const db = await store();
-  const data = await db.load();
+  const { data } = await loadWithUpdates(db);
   const cafes = data.branches || [];
   const cafe = cafes.find(c => c.slug === h && c.active !== false) || (cafes.filter(c => c.active !== false).length === 1 && !h ? cafes[0] : null);
   if (cafe) showMenu(app, cafe, data);

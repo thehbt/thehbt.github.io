@@ -2,6 +2,7 @@
 import { esc, tr, has, num, uid, clone, imgSrc, icon, ALLERGENS, BADGES, LIBRARY, applyTheme, toast, shrinkImage } from './util.js';
 import { store } from './store.js';
 import { CONFIG } from './config.js';
+import { loadWithUpdates } from './updates.js';
 
 let A = {};
 const TABS = [['items', 'الأصناف'], ['cats', 'الأقسام'], ['groups', 'الإضافات والصوصات'], ['branch', 'بيانات الفروع'], ['qr', 'رمز QR'], ['review', 'يحتاج مراجعة'], ['more', 'فرع جديد والنسخ']];
@@ -39,8 +40,13 @@ export async function showAdmin(app) {
   document.title = 'لوحة التحكم';
   A.user = await A.db.user();
   if (!A.user) return loginView();
-  A.data = await A.db.load();
+  const { data, applied } = await loadWithUpdates(A.db);
+  A.data = data;
   A.bid = A.bid || BR()[0]?.id;
+  if (applied.length) {
+    const ok = await A.db.save(A.data);
+    if (ok !== false) setTimeout(() => toast('انحفظ تحديث من مساعدك: ' + applied.map(u => u.title).join('، ')), 400);
+  }
   A.tab = A.tab || 'items'; A.q = A.q || ''; A.filter = A.filter || 'all';
   frame();
 }
