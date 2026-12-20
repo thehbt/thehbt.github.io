@@ -1,6 +1,6 @@
 // شاشة استقبال الطلبات في المقهى (#orders): تفتح على التابلت، وتسمع للطلبات الجديدة لحظة وصولها
 import { esc, tr, money, icon, toast, applyTheme } from './util.js';
-import { fbFull, fbAuth, googleSignIn, currentUser, riyadhDay } from './fb.js';
+import { fbFull, fbAuth, googleSignIn, currentUser, riyadhDay, staffSignIn, staffName } from './fb.js';
 import { store } from './store.js';
 import { CONFIG } from './config.js';
 
@@ -24,17 +24,25 @@ export async function showOrders(app) {
   if (!u) return login();
   R.user = u;
   const email = (u.email || '').toLowerCase();
-  const admin = (CONFIG.admins || []).map(e => e.toLowerCase()).includes(email);
+  R.who = staffName(email) || email;
+  const admin = !!u.emailVerified && (CONFIG.admins || []).map(e => e.toLowerCase()).includes(email);
   const db = await store();
   const data = await db.load();
-  let staff = {};
-  try {
-    const { F, db: fdb } = await fbFull();
-    const s = await F.getDoc(F.doc(fdb, 'config', 'staff'));
-    if (s.exists()) staff = s.data();
-  } catch (e) { console.warn('staff', e); }
-  R.branches = (data.branches || []).filter(b => admin || (staff[b.id] || []).map(x => String(x).toLowerCase()).includes(email));
-  if (!R.branches.length) return login(`الحساب ${u.email} ما له صلاحية على الطلبات. اطلب من المدير يضيفه من لوحة التحكم، صفحة «بيانات الفروع».`);
+  // فروع الحساب: المدير يشوف الكل، وحساب الجهاز يشوف الفروع اللي أضافه لها المدير
+  let mine = [];
+  if (!admin) {
+    try {
+      const { F, db: fdb } = await fbFull();
+      const s = await F.getDoc(F.doc(fdb, 'staff', u.uid));
+      if (s.exists()) mine = s.data().branches || [];
+      if (!mine.length && u.emailVerified) {
+        const c = await F.getDoc(F.doc(fdb, 'config', 'staff'));
+        if (c.exists()) mine = Object.keys(c.data()).filter(k => (c.data()[k] || []).map(x => String(x).toLowerCase()).includes(email));
+      }
+    } catch (e) { console.warn('staff', e); }
+  }
+  R.branches = (data.branches || []).filter(b => admin || mine.includes(b.id));
+  if (!R.branches.length) return login(`الحساب «${R.who}» ما له صلاحية على الطلبات. المدير يضيف الحسابات من لوحة التحكم، صفحة «بيانات الفروع».`);
   let saved = null; try { saved = localStorage.getItem('qrmenu-orders-branch'); } catch (e) { }
   R.b = R.branches.find(b => b.id === saved) || R.branches[0];
   frame();
@@ -44,14 +52,32 @@ function login(err = '') {
   applyTheme({});
   R.app.innerHTML = `<div class="adm"><div class="login">
     <h1>طلبات السيارات</h1>
-    <p class="muted">ادخل بحساب Google اللي أضافه المدير لهذا الجهاز.</p>
-    ${err ? `<p class="warn">${esc(err)}</p>` : ''}
-    <button class="btn pri" id="gin">الدخول بحساب Google</button>
-    ${R.user ? '<button class="btn" id="gout">تسجيل خروج</button>' : ''}
+    <p class="muted">ادخل باسم المستخدم وكلمة السر اللي سواها المدير لهذا الجهاز.</p>
+    ${err ? `<p class="warn" id="lerr">${esc(err)}</p>` : '<p class="warn" id="lerr" hidden></p>'}
+    ${R.user ? '<button class="btn" id="gout">تسجيل خروج من الحساب الحالي</button>' : `
+    <form class="form" id="lf">
+      <label class="fld"><span>اسم المستخدم</span><input name="u" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label class="fld"><span>كلمة السر</span><input name="p" type="password" dir="ltr" autocomplete="current-password" required></label>
+      <button class="btn pri" id="lgo">دخول</button>
+    </form>
+    <button class="btn sm" id="gin">دخول المدير بحساب Google</button>`}
   </div></div>`;
-  $('#gin').onclick = async () => {
+  const fail = m => { const e = $('#lerr'); e.textContent = m; e.hidden = false; };
+  const lf = $('#lf');
+  if (lf) lf.onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(lf), b = $('#lgo');
+    b.disabled = true; b.textContent = 'جاري الدخول…';
+    try { await staffSignIn(fd.get('u'), String(fd.get('p') || '')); showOrders(R.app); }
+    catch (x) {
+      b.disabled = false; b.textContent = 'دخول';
+      fail(/too-many-requests/.test(x.code || '') ? 'محاولات كثيرة، انتظر دقايق وجرب مرة ثانية' : /network/.test(x.code || '') ? 'ما فيه إنترنت، تأكد من الاتصال' : 'اسم المستخدم أو كلمة السر غلط');
+    }
+  };
+  const gin = $('#gin');
+  if (gin) gin.onclick = async () => {
     try { const u = await googleSignIn(); if (u) showOrders(R.app); }
-    catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code || '')) login('ما قدرت أسجل الدخول، جرب مرة ثانية'); }
+    catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code || '')) fail('ما قدرت أسجل الدخول، جرب مرة ثانية'); }
   };
   const o = $('#gout'); if (o) o.onclick = async () => { const { A, auth } = await fbAuth(); await A.signOut(auth); R.user = null; login(); };
 }
@@ -61,6 +87,7 @@ function frame() {
   R.app.innerHTML = `<div class="adm ord">
     <div class="atop"><div class="wrap">
       <h1>طلبات السيارات · ${esc(tr(R.b.name, 'ar'))}</h1>
+      <span class="muted" dir="ltr" style="font-size:14px">${esc(R.who || '')}</span>
       ${R.branches.length > 1 ? `<select id="bsel" aria-label="الفرع">${R.branches.map(b => `<option value="${esc(b.id)}" ${b.id === R.b.id ? 'selected' : ''}>${esc(tr(b.name, 'ar'))}</option>`).join('')}</select>` : ''}
       <button class="btn sm" id="tst">تجربة الصوت</button>
       <button class="btn sm" id="tgl">…</button>
@@ -78,7 +105,7 @@ function frame() {
       <button class="btn pri" id="go">ابدأ استقبال الطلبات</button></div></div>`}
   </div>`;
   const bs = $('#bsel'); if (bs) bs.onchange = () => { R.b = R.branches.find(b => b.id === bs.value); try { localStorage.setItem('qrmenu-orders-branch', R.b.id); } catch (e) { } frame(); };
-  $('#out').onclick = async () => { R.unsub?.(); const { A, auth } = await fbAuth(); await A.signOut(auth); location.hash = ''; };
+  $('#out').onclick = async () => { if (!confirm('تطلع من الحساب؟ الطلبات الجديدة ما بتوصل لهذا الجهاز لين تدخل مرة ثانية.')) return; stop(); const { A, auth } = await fbAuth(); await A.signOut(auth); R.user = null; showOrders(R.app); };
   const go = $('#go'); if (go) go.onclick = start;
   $('#tst').onclick = () => { if (!R.started) return start(); test(); };
   R.app.querySelector('.ocols').onclick = act;

@@ -3,7 +3,7 @@ import { esc, tr, has, num, uid, clone, imgSrc, icon, ALLERGENS, BADGES, LIBRARY
 import { store } from './store.js';
 import { CONFIG } from './config.js';
 import { loadWithUpdates } from './updates.js';
-import { fbLite } from './fb.js';
+import { fbLite, createStaffAccount, cleanUser, validUser } from './fb.js';
 
 let A = {};
 const TABS = [['items', 'الأصناف'], ['cats', 'الأقسام'], ['groups', 'الإضافات والصوصات'], ['branch', 'بيانات الفروع'], ['qr', 'رمز QR'], ['review', 'يحتاج مراجعة'], ['more', 'فرع جديد والنسخ']];
@@ -368,20 +368,22 @@ function branchTab() {
       <p class="muted" style="margin:0;font-size:14px">التطبيق بدون رابط ما يطلع للزبون. والاسم الفاضي ينحذف لما تحفظ.</p></div>
     <div class="box"><h3>الطلب من السيارة</h3>
       <label class="tg"><input type="checkbox" name="carOrders" ${c.carOrders ? 'checked' : ''}>شغّال: الزبون يطلب من كود الباب ويوصله الطلب لسيارته</label>
-      <label class="fld"><span>حسابات Google لأجهزة استقبال الطلبات في هذا الفرع (كل إيميل في سطر)</span><textarea name="staff" dir="ltr" id="staff" placeholder="name@gmail.com" disabled>…</textarea></label>
-      <p class="muted" style="margin:0;font-size:14px">حسابك يقدر يفتح الطلبات دايماً. الموظف يشوف الطلبات ويغيّر حالتها بس، وما يقدر يعدّل المنيو.</p>
+      <p class="muted" style="margin:0;font-size:14px">حسابك يقدر يفتح الطلبات دايماً. أجهزة الكاشير تدخل بحسابات خاصة فيها، تضيفها تحت.</p>
       <p style="margin:0" class="num" dir="ltr">${esc(siteBase())}#orders</p>
       <div class="checks"><a class="btn sm" href="#orders" target="_blank" rel="noopener">${icon('eye')}فتح شاشة الطلبات</a><a class="btn sm" href="#${esc(c.slug)}/car" target="_blank" rel="noopener">${icon('eye')}تجربة كود الباب</a></div></div>
     <p><button class="btn pri">حفظ بيانات ${esc(tr(c.name, 'ar'))}</button></p>
-  </form>`;
+  </form>
+  ${A.db.mode === 'firebase' ? `<form class="form box" id="sf" style="margin-top:14px" autocomplete="off">
+    <h3>حسابات أجهزة الطلبات · ${esc(tr(c.name, 'ar'))}</h3>
+    <p class="muted" style="margin:0;font-size:14px">كل جهاز كاشير يدخل شاشة الطلبات باسم مستخدم وكلمة سر. الحساب يشوف طلبات هذا الفرع ويغيّر حالتها ويوقف الطلبات بس، وما يقدر يعدّل المنيو.</p>
+    <div class="list" id="slist"><p class="muted">جاري التحميل…</p></div>
+    <div class="f2"><label class="fld"><span>اسم المستخدم (حروف إنجليزية وأرقام)</span><input name="su" dir="ltr" autocapitalize="off" spellcheck="false" placeholder="${esc(c.slug)}-cashier" required></label>
+      <label class="fld"><span>كلمة السر (6 خانات أو أكثر)</span><input name="sp" type="password" dir="ltr" autocomplete="new-password" minlength="6" required></label></div>
+    <p style="margin:0"><button class="btn pri" id="sadd">إضافة الحساب</button></p>
+    <p class="muted" style="margin:0;font-size:14px">لتغيير كلمة السر: أوقف الحساب وأضف اسم جديد. احفظ الاسم وكلمة السر عندك، ما تنعرض مرة ثانية.</p>
+  </form>` : ''}`;
   bindPicker(branchTab);
-  // حسابات الموظفين محفوظة في وثيقة منفصلة config/staff، عشان قواعد الحماية تقراها
-  let staffAll = {};
-  if (A.db.mode === 'firebase') fbLite().then(({ F, db }) => F.getDoc(F.doc(db, 'config', 'staff'))).then(sn => {
-    staffAll = sn.exists() ? sn.data() : {};
-    const ta = $('#staff'); if (!ta || branch() !== c) return;
-    ta.value = (staffAll[c.id] || []).join('\n'); ta.disabled = false;
-  }).catch(() => { const ta = $('#staff'); if (ta) { ta.value = ''; ta.disabled = false; } });
+  if (A.db.mode === 'firebase') staffBox(c);
   $('#addapp').onclick = () => { const n = $('#dlist').children.length; $('#dlist').insertAdjacentHTML('beforeend', delivRow({ name: '', url: '' }, n)); $('#dlist').lastElementChild.querySelector('input').focus(); };
   const drawPics = () => {
     $('#ccov').innerHTML = c.cover ? `<img src="${esc(imgSrc(c.cover))}" alt="">` : '';
@@ -403,13 +405,55 @@ function branchTab() {
       contact: { phone: g('phone'), whatsapp: g('whatsapp'), instagram: g('instagram').replace(/^@/, ''), maps: g('maps') },
       hours: [{ days: { ar: g('days'), en: c.hours?.[0]?.days?.en || 'Daily' }, open: g('open'), close: g('close') }],
       delivery: [...$('#dlist').children].map((_, i) => ({ name: g('dn' + i), url: g('du' + i) })).filter(d => d.name), carOrders: fd.has('carOrders') });
-    const ta = $('#staff');
-    if (A.db.mode === 'firebase' && ta && !ta.disabled) {
-      const emails = [...new Set(ta.value.split(/[\s,،;]+/).map(x => x.trim().toLowerCase()).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))];
-      fbLite().then(({ F, db }) => F.setDoc(F.doc(db, 'config', 'staff'), { [c.id]: emails }, { merge: true }))
-        .catch(x => { console.warn(x); toast('ما انحفظت حسابات الموظفين، جرب مرة ثانية'); });
-    }
     persist('انحفظت بيانات الفرع'); frame();
+  };
+}
+
+// حسابات أجهزة الطلبات: كل حساب له وثيقة staff/{uid} فيها اسمه والفروع المسموحة له
+async function staffBox(c) {
+  const { F, db } = await fbLite();
+  const list = async () => {
+    const box = $('#slist'); if (!box || branch() !== c) return;
+    try {
+      const q = await F.getDocs(F.query(F.collection(db, 'staff'), F.where('branches', 'array-contains', c.id)));
+      box.innerHTML = q.empty ? '<p class="muted">ما فيه حسابات للحين.</p>' : q.docs.map(d => `<div class="srow"><b dir="ltr">${esc(d.data().username)}</b><button type="button" class="btn sm danger" data-stop="${esc(d.id)}" data-name="${esc(d.data().username)}">إيقاف الحساب</button></div>`).join('');
+    } catch (e) { console.warn(e); box.innerHTML = '<p class="warn">ما قدرت أجيب الحسابات، حدّث الصفحة</p>'; }
+  };
+  list();
+  const sf = $('#sf');
+  sf.onclick = async e => {
+    const b = e.target.closest('[data-stop]'); if (!b) return;
+    if (!confirm(`توقف حساب «${b.dataset.name}»؟ الجهاز اللي داخل فيه يوقف يستقبل طلبات ${tr(c.name, 'ar')} فوراً.`)) return;
+    b.disabled = true;
+    try {
+      const ref = F.doc(db, 'staff', b.dataset.stop), d = await F.getDoc(ref);
+      const left = (d.data()?.branches || []).filter(x => x !== c.id);
+      if (left.length) await F.updateDoc(ref, { branches: left }); else await F.deleteDoc(ref);
+      toast('انوقف الحساب'); list();
+    } catch (x) { console.warn(x); toast('ما انوقف، جرب مرة ثانية'); b.disabled = false; }
+  };
+  sf.onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(sf), u = cleanUser(fd.get('su')), p = String(fd.get('sp') || ''), btn = $('#sadd');
+    if (!validUser(u)) return toast('اسم المستخدم: حروف إنجليزية وأرقام، من 3 إلى 20');
+    if (p.length < 6) return toast('كلمة السر لازم 6 خانات أو أكثر');
+    btn.disabled = true; btn.textContent = 'جاري الإضافة…';
+    try {
+      const ex = await F.getDocs(F.query(F.collection(db, 'staff'), F.where('username', '==', u)));
+      if (!ex.empty) {
+        await F.updateDoc(ex.docs[0].ref, { branches: F.arrayUnion(c.id) });
+        toast(`الحساب «${u}» موجود من قبل، وصار يقدر يستقبل طلبات هذا الفرع بكلمة سره القديمة`);
+      } else {
+        const uid = await createStaffAccount(u, p);
+        await F.setDoc(F.doc(db, 'staff', uid), { username: u, branches: [c.id], at: F.serverTimestamp() });
+        toast(`انضاف الحساب «${u}»`);
+      }
+      sf.reset(); list();
+    } catch (x) {
+      console.warn(x);
+      toast(x.code === 'auth/email-already-in-use' ? 'الاسم مستخدم من قبل، اختر اسم ثاني' : x.code === 'auth/weak-password' ? 'كلمة السر ضعيفة، خلها 6 خانات أو أكثر' : 'ما انضاف الحساب، جرب مرة ثانية');
+    }
+    btn.disabled = false; btn.textContent = 'إضافة الحساب';
   };
 }
 

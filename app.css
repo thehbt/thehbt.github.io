@@ -289,3 +289,4 @@ body:has(.cartbar:not([hidden])) .toast{bottom:92px}
 .cmsg{margin:0 16px 8px;padding:10px 14px;border-radius:12px;background:#fdecea;color:#9b1c1c;font-weight:600;font-size:15px}
 .ostart ul{margin:0;padding-inline-start:20px;text-align:start;color:var(--muted);display:grid;gap:4px}
 body:has(dialog[open]) .toast{bottom:96px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}

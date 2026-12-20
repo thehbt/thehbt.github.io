@@ -37,3 +37,28 @@ export async function currentUser() {
   await new Promise(res => { const off = A.onAuthStateChanged(auth, () => { off(); res(); }); });
   return auth.currentUser;
 }
+
+// حسابات الموظفين: اسم مستخدم وكلمة سر. Firebase يحتاج صيغة إيميل، فنحوّل الاسم لإيميل داخلي ما يوصله بريد
+export const STAFF_DOMAIN = 'staff.thehbt-menu.firebaseapp.com';
+export const cleanUser = u => String(u || '').trim().toLowerCase();
+export const validUser = u => /^[a-z0-9][a-z0-9._-]{2,19}$/.test(u);
+export const staffEmail = u => cleanUser(u) + '@' + STAFF_DOMAIN;
+export const staffName = email => (String(email || '').endsWith('@' + STAFF_DOMAIN) ? email.split('@')[0] : null);
+
+export async function staffSignIn(user, pass) {
+  const { A, auth } = await fbAuth();
+  return (await A.signInWithEmailAndPassword(auth, staffEmail(user), pass)).user;
+}
+
+// ينشئ حساب موظف من لوحة التحكم بدون ما يطلع المدير من حسابه (تطبيق ثاني مؤقت)
+export async function createStaffAccount(user, pass) {
+  const [m, A] = await Promise.all([import(FB_URL('app')), import(FB_URL('auth'))]);
+  const sec = m.initializeApp(CONFIG.firebase, 'staff-' + Date.now());
+  try {
+    const auth = A.initializeAuth(sec, { persistence: A.inMemoryPersistence });
+    const cred = await A.createUserWithEmailAndPassword(auth, staffEmail(user), pass);
+    const uid = cred.user.uid;
+    await A.signOut(auth);
+    return uid;
+  } finally { m.deleteApp(sec).catch(() => { }); }
+}
