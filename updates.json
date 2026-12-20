@@ -1234,5 +1234,19 @@
     "img": "freddo"
    }
   ]
+ },
+ {
+  "id": "2026-12-20-car",
+  "title": "تشغيل الطلب من السيارة في الفرعين",
+  "branches": [
+   {
+    "id": "mixice",
+    "carOrders": true
+   },
+   {
+    "id": "thehbt",
+    "carOrders": true
+   }
+  ]
  }
 ]

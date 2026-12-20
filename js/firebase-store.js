@@ -1,29 +1,25 @@
 // حفظ المنيو في Firebase (مجاني): الزبون يقرأ، والمسموح لهم فقط يعدّلون
 // المنيو كله في وثيقة وحدة menu/main، والصور المرفوعة كل وحدة في وثيقة images/{id}
 import { CONFIG } from './config.js';
+import { fbLite, fbAuth } from './fb.js';
 
-const V = '10.14.1';
-const URL_ = n => `https://www.gstatic.com/firebasejs/${V}/firebase-${n}.js`;
 const IMG = 'fs:'; // بداية رمز الصورة المحفوظة في Firebase
 
-export async function firebaseBackend(cfg) {
-  const { initializeApp } = await import(URL_('app'));
-  const app = initializeApp(cfg);
+export async function firebaseBackend() {
   const admins = (CONFIG.admins || []).map(e => e.toLowerCase());
   const allowed = u => !!u && !!u.email && admins.includes(u.email.toLowerCase());
 
   // قاعدة البيانات تتجهز أول ما تنطلب: في لوحة التحكم بعد الدخول، عشان تاخذ صلاحية المستخدم
   let fs = null, db = null;
   const store = async () => {
-    if (!db) { fs = await import(URL_('firestore-lite')); db = fs.getFirestore(app); }
+    if (!db) ({ F: fs, db } = await fbLite());
     return fs;
   };
 
   let A = null, auth = null, ready = null;
   const authMod = async () => {
     if (!A) {
-      A = await import(URL_('auth'));
-      auth = A.getAuth(app);
+      ({ A, auth } = await fbAuth());
       ready = new Promise(res => { const off = A.onAuthStateChanged(auth, u => { off(); res(u); }); });
     }
     return A;

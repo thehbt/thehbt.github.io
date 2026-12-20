@@ -1,5 +1,6 @@
 // واجهة المنيو للزبون
-import { esc, tr, has, money, imgSrc, icon, allergenName, BADGES, openState, clock12, applyTheme, forBranch } from './util.js';
+import { esc, tr, has, money, imgSrc, icon, allergenName, BADGES, openState, clock12, applyTheme, forBranch, toast } from './util.js';
+import { carStart, carStop, carBanner, bindBanner, addArea, addLine, carLang } from './order.js';
 
 const T = {
   ar: { search: 'ابحث في المنيو', cal: 'سعرة', kcal: 'السعرات', price: 'السعر', caf: 'الكافيين', mg: 'ملغ', out: 'نفد',
@@ -100,6 +101,7 @@ function render() {
     </div>
   </header>
   ${actions(cafe, lang)}
+  ${S.car ? carBanner() : ''}
   <div class="bar"><div class="wrap">
     <label class="search">${icon('search')}<input id="q" type="search" placeholder="${t.search}" value="${esc(S.q)}" autocomplete="off"></label>
     <nav class="tabs" id="tabs">${shown().map((g, i) => `<a href="#c-${esc(g.c.id)}" data-c="${esc(g.c.id)}" class="${i ? '' : 'on'}">${esc(tr(g.c.name, lang))}</a>`).join('')}</nav>
@@ -116,7 +118,8 @@ function render() {
 
 function bind() {
   const $ = s => S.app.querySelector(s);
-  $('#lang').onclick = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('qrmenu-lang', S.lang); } catch (e) { } render(); };
+  $('#lang').onclick = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('qrmenu-lang', S.lang); } catch (e) { } carLang(S.lang); render(); };
+  if (S.car) bindBanner(S.app);
   $('#q').oninput = e => { S.q = e.target.value; $('#list').innerHTML = body(); spy(); };
   S.app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
     const k = b.dataset.f; S.f.has(k) ? S.f.delete(k) : S.f.add(k);
@@ -188,7 +191,8 @@ function openItem(id) {
       ${tr(it.ingredients, lang) ? `<div><h3 style="margin:0 0 6px;font-size:16px">${t.ingr}</h3><p class="note">${esc(tr(it.ingredients, lang))}</p></div>` : ''}
       ${it.highSalt ? `<p class="warn">${t.salt}</p>` : ''}
     </div></div>
-    <div class="total"><small>${t.total}</small><b id="tot"></b></div>`;
+    <div class="total">${S.car && !it.soldOut ? addArea() : `<small>${t.total}</small><b id="tot"></b>`}</div>`;
+  let unit = 0, qty = 1;
   const calc = () => {
     const sz = sizes.find(s => s.id === sel.size);
     let p = +(sz ? sz.price : it.price) || 0, cal = has(sz ? sz.cal : it.cal) ? +(sz ? sz.cal : it.cal) : null;
@@ -198,7 +202,11 @@ function openItem(id) {
       const o = g.options.find(x => x.id === oid); if (!o) return;
       if (!fr.has(oid)) p += +o.price || 0; cal = cal !== null && has(o.cal) ? cal + +o.cal : (has(o.cal) ? cal : null);
     }); });
-    dlg.querySelector('#tot').innerHTML = money(p, lang) + (cal !== null ? ` · <span class="num">${cal}</span> ${t.cal}${sz ? '' : per(it, lang)}` : '');
+    unit = p;
+    const tot = dlg.querySelector('#tot');
+    if (tot) tot.innerHTML = money(p, lang) + (cal !== null ? ` · <span class="num">${cal}</span> ${t.cal}${sz ? '' : per(it, lang)}` : '');
+    const ap = dlg.querySelector('#addp');
+    if (ap) ap.innerHTML = money(p * qty, lang);
     groups.forEach(g => {
       const n = (sel.opts[g.id] || []).length, box = dlg.querySelector(`.opt[data-g="${CSS.escape(g.id)}"]`);
       box.classList.toggle('bad', n < (g.min || 0));
@@ -220,24 +228,39 @@ function openItem(id) {
     calc();
   };
   dlg.querySelector('#close').onclick = () => dlg.close();
-  dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+  dlg.onclick = e => {
+    if (e.target === dlg) return dlg.close();
+    const q = e.target.closest('[data-q]');
+    if (q) { qty = Math.max(1, Math.min(30, qty + +q.dataset.q)); dlg.querySelector('#aq').textContent = qty; calc(); }
+  };
+  const add = dlg.querySelector('#addc');
+  if (add) add.onclick = () => {
+    const miss = groups.find(g => (sel.opts[g.id] || []).length < (g.min || 0));
+    if (miss) { const gn = tr(miss.name, lang); toast(/^(اختر|choose)/i.test(gn) ? gn : (lang === 'en' ? 'Choose: ' : 'اختر: ') + gn); dlg.querySelector(`.opt[data-g="${CSS.escape(miss.id)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    const sz = sizes.find(z => z.id === sel.size);
+    const opts = groups.flatMap(g => (sel.opts[g.id] || []).map(id => g.options.find(o => o.id === id)).filter(Boolean).map(o => o.name));
+    addLine({ id: it.id, name: it.name, size: sz ? sz.name : null, opts, unit, qty });
+    dlg.close();
+  };
   calc();
   dlg.showModal();
   dlg.querySelector('.scroll').scrollTop = 0;
 }
 
-export function showMenu(app, cafe, data) {
+export function showMenu(app, cafe, data, opts = {}) {
   let lang = 'ar';
   try { lang = localStorage.getItem('qrmenu-lang') || 'ar'; } catch (e) { }
   const cat = data.catalog;
   const items = cat.items.map(it => forBranch(it, cafe.id)).filter(it => it.on && has(it.price));
-  S = { app, cafe, all: data.branches, lang, q: '', f: new Set(), cats: cat.categories, groups: cat.groups, items };
+  S = { app, cafe, all: data.branches, lang, q: '', f: new Set(), cats: cat.categories, groups: cat.groups, items, car: !!opts.car && cafe.carOrders === true };
+  if (S.car) carStart(cafe, lang); else carStop();
   applyTheme(cafe.theme);
   render();
   window.scrollTo(0, 0);
 }
 
 export function showPicker(app, all) {
+  carStop();
   applyTheme(all[0]?.theme);
   document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar';
   document.title = 'المنيو الإلكتروني';
