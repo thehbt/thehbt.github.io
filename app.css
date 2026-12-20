@@ -278,3 +278,14 @@ body:has(.cartbar:not([hidden])) .foot{padding-bottom:120px}
 .ostart .btn{min-height:56px;font-size:18px}
 body:has(.cartbar:not([hidden])) .toast{bottom:92px}
 .sheet .box .f2{grid-template-columns:1fr 1fr}
+.toast[popover]{top:auto;border:0;overflow:visible;height:auto;width:auto;color:#fff;background:#1b1b1b}
+.carban.off>div{background:color-mix(in srgb,#e9a23b 14%,var(--card));border-color:color-mix(in srgb,#e9a23b 45%,transparent)}
+.carban.off .ico{color:#b06d00}
+.cartbar .btn.off{background:#6b6b6b}
+.cstop{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#e9a23b 16%,var(--card));border:1px solid color-mix(in srgb,#e9a23b 45%,transparent)}
+.cstop .ico{width:26px;height:26px;color:#b06d00;flex:none;margin-top:2px}
+.cstop b{font-size:16px}
+.cstop p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.cmsg{margin:0 16px 8px;padding:10px 14px;border-radius:12px;background:#fdecea;color:#9b1c1c;font-weight:600;font-size:15px}
+.ostart ul{margin:0;padding-inline-start:20px;text-align:start;color:var(--muted);display:grid;gap:4px}
+body:has(dialog[open]) .toast{bottom:96px}

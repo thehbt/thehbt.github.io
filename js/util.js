@@ -100,8 +100,12 @@ export function openState(hours) {
 export function toast(msg) {
   const t = document.getElementById('toast');
   if (!t) return;
-  t.textContent = msg; t.classList.add('on');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200);
+  t.textContent = msg;
+  // يطلع فوق النوافذ المفتوحة (السلة وتفاصيل الصنف)، مو خلفها
+  if (t.showPopover) { try { t.hidePopover(); } catch (e) { } try { t.showPopover(); } catch (e) { } }
+  requestAnimationFrame(() => t.classList.add('on'));
+  clearTimeout(toast.t); clearTimeout(toast.h);
+  toast.t = setTimeout(() => { t.classList.remove('on'); toast.h = setTimeout(() => { try { t.hidePopover?.(); } catch (e) { } }, 300); }, 2400);
 }
 
 // يصغّر الصورة ويحولها WebP قبل الحفظ

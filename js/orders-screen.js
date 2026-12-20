@@ -10,7 +10,7 @@ const ST = {
   ready: { t: 'طالع للسيارة', next: 'done', btn: 'تم التسليم' }
 };
 let R = {}, bound = false;
-const stop = () => { R.unsub?.(); R.unsubStatus?.(); clearInterval(R.beep); clearInterval(R.tick); R.unsub = R.unsubStatus = null; };
+const stop = () => { R.unsub?.(); R.unsubStatus?.(); clearInterval(R.tick); R.unsub = R.unsubStatus = null; if (AL) { AL.loop = false; AL.pause(); } };
 const $ = s => R.app.querySelector(s);
 
 export async function showOrders(app) {
@@ -62,6 +62,7 @@ function frame() {
     <div class="atop"><div class="wrap">
       <h1>طلبات السيارات · ${esc(tr(R.b.name, 'ar'))}</h1>
       ${R.branches.length > 1 ? `<select id="bsel" aria-label="الفرع">${R.branches.map(b => `<option value="${esc(b.id)}" ${b.id === R.b.id ? 'selected' : ''}>${esc(tr(b.name, 'ar'))}</option>`).join('')}</select>` : ''}
+      <button class="btn sm" id="tst">تجربة الصوت</button>
       <button class="btn sm" id="tgl">…</button>
       <button class="btn sm" id="out">خروج</button>
     </div></div>
@@ -72,12 +73,14 @@ function frame() {
       <section><h2>طالع للسيارة <span class="num" id="n-ready">0</span></h2><div id="c-ready"></div></section>
     </main>
     <div class="wrap"><details class="odone"><summary>سلّمناها اليوم <span class="num" id="n-done">0</span></summary><div id="c-done"></div></details></div>
-    ${R.started ? '' : `<div class="ostart"><div><h2>جاهز تستقبل الطلبات؟</h2><p>اضغط الزر عشان يشتغل صوت التنبيه وتبقى الشاشة صاحية. خل الصفحة مفتوحة طول الدوام.</p>
+    ${R.started ? '' : `<div class="ostart"><div><h2>جاهز تستقبل الطلبات؟</h2><p>اضغط الزر عشان يشتغل صوت التنبيه وتبقى الشاشة صاحية. بيطلع صوت تجربة.</p>
+      <ul><li>ارفع صوت التابلت للأخير</li><li>خل الشاحن موصول</li><li>خل الصفحة مفتوحة طول الدوام</li></ul>
       <button class="btn pri" id="go">ابدأ استقبال الطلبات</button></div></div>`}
   </div>`;
   const bs = $('#bsel'); if (bs) bs.onchange = () => { R.b = R.branches.find(b => b.id === bs.value); try { localStorage.setItem('qrmenu-orders-branch', R.b.id); } catch (e) { } frame(); };
   $('#out').onclick = async () => { R.unsub?.(); const { A, auth } = await fbAuth(); await A.signOut(auth); location.hash = ''; };
   const go = $('#go'); if (go) go.onclick = start;
+  $('#tst').onclick = () => { if (!R.started) return start(); test(); };
   R.app.querySelector('.ocols').onclick = act;
   R.app.querySelector('.odone').onclick = act;
   listen();
@@ -86,24 +89,29 @@ function frame() {
 // الصوت والشاشة الصاحية والإشعارات تحتاج ضغطة من الموظف أول مرة
 async function start() {
   R.started = true;
-  try { R.ac = R.ac || new (window.AudioContext || window.webkitAudioContext)(); await R.ac.resume(); } catch (e) { }
+  alarm(); await test();
   await wake();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+  if (!R.visBound) { R.visBound = true; document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); }); }
   try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch (e) { }
-  ding();
   $('.ostart')?.remove();
+  ring();
 }
-async function wake() { try { if ('wakeLock' in navigator) R.lock = await navigator.wakeLock.request('screen'); } catch (e) { } }
+async function wake() { try { if ('wakeLock' in navigator && !(R.lock && !R.lock.released)) R.lock = await navigator.wakeLock.request('screen'); } catch (e) { } }
 
-function ding() {
-  const ac = R.ac; if (!ac) return;
-  const now = ac.currentTime;
-  [[880, 0], [1175, .18], [880, .36]].forEach(([f, d]) => {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, now + d); g.gain.exponentialRampToValueAtTime(0.6, now + d + .02); g.gain.exponentialRampToValueAtTime(0.0001, now + d + .16);
-    o.connect(g).connect(ac.destination); o.start(now + d); o.stop(now + d + .18);
-  });
+// صوت التنبيه: ملف إنذار عالي، يتكرر بدون توقف لين يقبلون كل الطلبات الجديدة
+let AL = null;
+function alarm() {
+  if (!AL) { AL = new Audio('snd/alarm.mp3'); AL.preload = 'auto'; AL.volume = 1; AL.onended = () => ring(); }
+  return AL;
+}
+async function test() {
+  const a = alarm(); a.loop = false; a.currentTime = 0;
+  try { await a.play(); } catch (e) { toast('المتصفح منع الصوت، اضغط الزر مرة ثانية'); }
+}
+function ring() {
+  const a = alarm(), on = R.started && R.orders.some(o => o.status === 'new');
+  if (on) { a.loop = true; if (a.paused) { a.currentTime = 0; a.play().catch(() => { }); } }
+  else if (a.loop) { a.loop = false; a.pause(); a.currentTime = 0; }
 }
 
 async function listen() {
@@ -118,10 +126,12 @@ async function listen() {
     const fresh = R.orders.filter(o => o.status === 'new' && !R.seen.has(o.id));
     fresh.forEach(o => R.seen.add(o.id));
     if (!first && fresh.length) {
-      ding();
-      try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('طلب سيارة جديد', { body: fresh.map(o => '#' + o.num + ' · ' + carLine(o.car)).join('\n') }); } catch (e) { }
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') fresh.forEach(o => new Notification('طلب سيارة جديد #' + o.num, { body: carLine(o.car) + '\n' + (o.items || []).map(i => i.qty + '× ' + i.name).join('، '), tag: 'order-' + o.id, requireInteraction: true }));
+      } catch (e) { }
     }
     first = false;
+    ring();
     draw();
   }, e => { console.warn('orders', e); net(e.code === 'permission-denied' ? 'هذا الحساب ما له صلاحية على طلبات هذا الفرع' : 'انقطع الاتصال، الشاشة بتحاول ترجع بروحها'); });
   R.unsubStatus = F.onSnapshot(F.doc(db, 'status', R.b.id), s => {
@@ -136,7 +146,6 @@ async function listen() {
     };
   }, () => { });
   // يرن كل 6 ثواني لين يقبلون الطلبات الجديدة، ويحدّث الأوقات كل دقيقة، ويبدل اليوم بعد منتصف الليل
-  R.beep = setInterval(() => { if (R.started && R.orders.some(o => o.status === 'new')) ding(); }, 6000);
   R.tick = setInterval(() => { if (riyadhDay() !== R.day) listen(); else draw(); }, 60000);
 }
 
