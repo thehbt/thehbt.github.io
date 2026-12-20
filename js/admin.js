@@ -502,11 +502,11 @@ function qr() {
   };
   $('#pr').onclick = () => { try { window.print(); } catch (e) { toast('الطباعة تشتغل في الموقع الحقيقي'); } };
   // تصميم الفرع الجاهز A4 (ملف PDF في مجلد qr) يطلع زر له لو موجود
-  const a4 = `qr/${c.slug}${car ? '-car' : ''}-a4.pdf`;
+  const a4 = car ? `qr/${c.slug}-car-a3.pdf` : `qr/${c.slug}-a4.pdf`;
   fetch(a4, { method: 'HEAD', cache: 'no-store' }).then(r => {
     if (!r.ok || !$('#dlbox') || branch() !== c) return;
     $('#pr').classList.remove('pri');
-    $('#dlbox h3').insertAdjacentHTML('afterend', `<a class="btn pri" href="${a4}" target="_blank" rel="noopener">${icon('qr')}تصميم A4 للطباعة</a>`);
+    $('#dlbox h3').insertAdjacentHTML('afterend', `<a class="btn pri" href="${a4}" target="_blank" rel="noopener">${icon('qr')}تصميم ${car ? 'A3' : 'A4'} للطباعة</a>`);
   }).catch(() => {});
 }
 
