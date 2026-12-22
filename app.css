@@ -375,3 +375,13 @@ body.pgready .btn.pgcome{background:#fff;color:#d7262b;border-color:#fff;min-hei
 .pgtips{width:100%;text-align:start;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--brand) 7%,var(--card));border:1px solid var(--line);font-size:14px}
 .pgtips b{display:block;margin-bottom:4px}
 .pgtips ul{margin:0;padding-inline-start:20px;display:grid;gap:3px;color:var(--muted)}
+.pgwa{width:100%;display:grid;gap:6px;text-align:start;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#25d366 9%,var(--card));border:1px solid color-mix(in srgb,#25d366 35%,transparent);font-size:14px}
+.pgwa small{color:var(--muted)}
+.pgwa .row{display:flex;gap:8px}
+.pgwa input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pgwa.ok{display:flex;align-items:center;gap:10px}
+.pgwa.ok .ico{width:24px;height:24px;flex:none;color:#1a8f4a;stroke-width:2.6}
+.pgwa .lnk{border:0;background:none;padding:0;margin-inline-start:6px;color:var(--brand-t);font:inherit;text-decoration:underline;cursor:pointer}
+body.pgready .pgwa{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+.pgc .btn.wa{background:#25d366;border-color:#25d366;color:#08311a}
+.waopt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}

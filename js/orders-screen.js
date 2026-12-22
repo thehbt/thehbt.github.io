@@ -31,7 +31,9 @@ const T = {
     again: 'رن مرة ثانية', rang: n => n === 2 ? 'رن مرتين' : n <= 10 ? `رن <span class="num">${n}</span> مرات` : `رن <span class="num">${n}</span> مرة`, pcancelQ: n => `تلغي الرقم ${n}؟`, picked: 'استلم',
     phelp: 'الزبون يصوّر كود البيجر عند الكاشير ويطلع له رقم هنا مع صوت. اكتب الرقم على الفاتورة، ولما يجهز الطلب اضغط «جاهز» ويرن جواله.',
     newPager: 'رقم بيجر جديد',
-    al: { none: 'ما شغّل التنبيه للحين', on: '🔔 التنبيه شغّال', lost: '📵 التنبيه ما يوصله', ring: '🔔 جواله يرن', call: '📢 ناده بصوت' }
+    al: { none: 'ما شغّل التنبيه للحين', on: '🔔 التنبيه شغّال', lost: '📵 التنبيه ما يوصله', ring: '🔔 جواله يرن', call: '📢 ناده بصوت', wa: '💬 أرسل له واتساب', hasWa: '💬 رقمه محفوظ' },
+    waBtn: 'واتساب', waMode: 'فتح الواتساب في هذا الجهاز:', waApp: 'تطبيق واتساب', waWeb: 'واتساب ويب',
+    waMsg: (n, cafe) => `مرحبا 👋 طلبك رقم ${n} جاهز في ${cafe}، تفضل استلمه من الكاونتر.`
   },
   en: {
     title: 'Car orders', loading: 'Loading…', switchTo: 'عربي',
@@ -57,7 +59,9 @@ const T = {
     again: 'Ring again', rang: n => `Rang <span class="num">${n}</span> times`, pcancelQ: n => `Cancel number ${n}?`, picked: 'Picked up',
     phelp: 'The customer scans the pager code at the counter and their number shows up here with a sound. Write it on the receipt, and tap “Ready” when the order is done to ring their phone.',
     newPager: 'New pager number',
-    al: { none: "Alert not turned on yet", on: '🔔 Alert is on', lost: "📵 Alert isn't reaching them", ring: '🔔 Their phone is ringing', call: '📢 Call the number out loud' }
+    al: { none: "Alert not turned on yet", on: '🔔 Alert is on', lost: "📵 Alert isn't reaching them", ring: '🔔 Their phone is ringing', call: '📢 Call the number out loud', wa: '💬 Send them a WhatsApp', hasWa: '💬 Number saved' },
+    waBtn: 'WhatsApp', waMode: 'Open WhatsApp on this device with:', waApp: 'WhatsApp app', waWeb: 'WhatsApp Web',
+    waMsg: (n, cafe) => `مرحبا 👋 طلبك رقم ${n} جاهز في ${cafe}، تفضل استلمه من الكاونتر.`
   }
 };
 const NEXT = { new: 'preparing', preparing: 'ready', ready: 'done' };
@@ -65,7 +69,7 @@ const NEXT = { new: 'preparing', preparing: 'ready', ready: 'done' };
 let R = {}, bound = false, LANG = 'ar';
 try { LANG = localStorage.getItem('qrmenu-orders-lang') === 'en' ? 'en' : 'ar'; } catch (e) { }
 const t = () => T[LANG];
-const stop = () => { R.unsub?.(); R.unsubStatus?.(); R.unsubPager?.(); clearInterval(R.tick); R.unsub = R.unsubStatus = R.unsubPager = null; if (AL) { AL.loop = false; AL.pause(); } };
+const stop = () => { R.unsub?.(); R.unsubStatus?.(); R.unsubPager?.(); R.unsubPhones?.(); clearInterval(R.tick); R.unsub = R.unsubStatus = R.unsubPager = R.unsubPhones = null; if (AL) { AL.loop = false; AL.pause(); } };
 const $ = s => R.app.querySelector(s);
 function setDoc() { document.documentElement.dir = LANG === 'en' ? 'ltr' : 'rtl'; document.documentElement.lang = LANG; }
 function switchLang() {
@@ -78,7 +82,7 @@ function switchLang() {
 export async function showOrders(app) {
   stop();
   if (!bound) { bound = true; addEventListener('hashchange', () => { if (location.hash !== '#orders') stop(); }); }
-  R = { app, started: R.started || false, seen: new Set(), orders: [], pagers: [] };
+  R = { app, started: R.started || false, seen: new Set(), orders: [], pagers: [], phones: {} };
   setDoc();
   document.title = t().title;
   app.innerHTML = `<p class="boot">${t().loading}</p>`;
@@ -181,6 +185,7 @@ function frame() {
       <div class="pgcols">${['wait', 'ready'].map(s => `<section><h2>${x.pcol[s]} <span class="num" id="pn-${s}">0</span></h2><div class="pgrid" id="pc-${s}"></div></section>`).join('')}</div>
       <details class="odone"><summary>${x.pdone} <span class="num" id="pn-done">0</span></summary><div class="pgrid" id="pc-done"></div></details>
       <p class="muted" style="font-size:14px">${x.phelp}</p>
+      <div class="waopt" id="waopt"></div>
     </div>` : ''}
     ${R.started ? '' : `<div class="ostart"><div><h2>${x.startT}</h2><p>${x.startP}</p>
       <ul>${x.tips.map(s => `<li>${s}</li>`).join('')}</ul>
@@ -370,6 +375,9 @@ function listenPager(F, db) {
   const days = [riyadhDay(new Date(Date.now() - 86400000)), R.day];
   let first = true;
   const q = F.query(F.collection(db, 'pagers'), F.where('branch', '==', R.b.id), R.pOneDay ? F.where('day', '==', R.day) : F.where('day', 'in', days));
+  R.unsubPhones?.();
+  const qp = F.query(F.collection(db, 'pagerPhones'), F.where('branch', '==', R.b.id), R.pOneDay ? F.where('day', '==', R.day) : F.where('day', 'in', days));
+  R.unsubPhones = F.onSnapshot(qp, snap => { R.phones = {}; snap.docs.forEach(d => { R.phones[d.id] = d.data().phone; }); drawPager(); }, e => console.warn('pagerPhones', e));
   R.unsubPager = F.onSnapshot(q, snap => {
     net('');
     const fresh = snap.docChanges().filter(c => c.type === 'added' && c.doc.data().status === 'wait');
@@ -383,17 +391,28 @@ function listenPager(F, db) {
     drawPager();
   }, e => {
     console.warn('pagers', e);
-    if (e.code === 'failed-precondition' && !R.pOneDay) { R.pOneDay = true; return listenPager(F, db); }
+    if (e.code === 'failed-precondition' && !R.pOneDay) { R.pOneDay = true; R.unsubPhones?.(); return listenPager(F, db); }
     net(e.code === 'permission-denied' ? 'noPerm' : 'lost');
   });
 }
 const ms = v => v?.toMillis?.() || 0;
 // حالة جوال الزبون: النبضة تجي كل 45 ثانية، ولو تأخرت أكثر من 100 ثانية يعني قفل سفاري أو الجوال طفى
+const alertOk = p => { const seen = ms(p.seen); return !!seen && p.alert !== false && Date.now() - seen < 100000; };
 function alertLine(p) {
-  const x = t().al, seen = ms(p.seen), ok = seen && p.alert !== false && Date.now() - seen < 100000;
-  if (p.status === 'ready') return ok ? `<span class="pal ok">${x.ring}</span>` : `<span class="pal bad">${x.call}</span>`;
+  const x = t().al, ok = alertOk(p), wa = !!R.phones[p.id];
+  if (p.status === 'ready') return ok ? `<span class="pal ok">${x.ring}</span>` : `<span class="pal bad">${wa ? x.wa : x.call}</span>`;
   if (p.status !== 'wait') return '';
-  return !seen ? `<span class="pal">${x.none}</span>` : ok ? `<span class="pal ok">${x.on}</span>` : `<span class="pal bad">${x.lost}</span>`;
+  const extra = wa ? `<span class="pal">${x.hasWa}</span>` : '';
+  return (!ms(p.seen) ? `<span class="pal">${x.none}</span>` : ok ? `<span class="pal ok">${x.on}</span>` : `<span class="pal bad">${x.lost}</span>`) + extra;
+}
+// يفتح واتساب على رقم الزبون برسالة جاهزة، والكاشير يضغط إرسال. لازم ينادى من داخل الضغطة نفسها
+function openWA(p) {
+  const ph = R.phones[p.id]; if (!ph) return false;
+  const txt = encodeURIComponent(t().waMsg(pad3(p.num), tr(R.b.name, 'ar')) + '\n' + `Your order ${pad3(p.num)} is ready at ${tr(R.b.name, 'en')}. Please pick it up at the counter.`);
+  let mode = 'app'; try { mode = localStorage.getItem('qrmenu-wa-mode') || 'app'; } catch (e) { }
+  if (mode === 'web') window.open(`https://web.whatsapp.com/send?phone=${ph}&text=${txt}`, 'qrmenu-wa');
+  else location.href = `whatsapp://send?phone=${ph}&text=${txt}`;
+  return true;
 }
 function pcard(p) {
   const x = t(), age = ago(p);
@@ -402,7 +421,7 @@ function pcard(p) {
     <small>${age}${p.rings > 1 ? ' · ' + x.rang(p.rings) : ''}</small>
     ${alertLine(p)}
     ${p.status === 'wait' ? `<button class="btn pri" data-pid="${esc(p.id)}" data-pst="ready">${icon('bell')}${x.pbtn.wait}</button><button class="btn sm danger" data-pid="${esc(p.id)}" data-pst="cancelled" data-pnum="${pad3(p.num)}">${x.cancel}</button>`
-      : p.status === 'ready' ? `<button class="btn pri" data-pid="${esc(p.id)}" data-pst="done">${x.pbtn.ready}</button><button class="btn sm" data-pid="${esc(p.id)}" data-pst="again">${x.again}</button>`
+      : p.status === 'ready' ? `<button class="btn pri" data-pid="${esc(p.id)}" data-pst="done">${x.pbtn.ready}</button><button class="btn sm" data-pid="${esc(p.id)}" data-pst="again">${x.again}</button>${R.phones[p.id] ? `<button class="btn sm wa" data-pid="${esc(p.id)}" data-pst="wa">💬 ${x.waBtn}</button>` : ''}`
       : `<small>${p.status === 'cancelled' ? x.cancelled : x.picked}</small>`}
   </article>`;
 }
@@ -421,11 +440,18 @@ function drawPager() {
   const last = [...live].sort((a, b) => ms(b.at) - ms(a.at))[0];
   $('#plast').innerHTML = last ? `<small>${x.last}</small><b class="num" dir="ltr">${pad3(last.num)}</b><span>${x.lastHint} · ${ago(last)}</span>` : `<small>${x.last}</small><span>${x.lastNone}</span>`;
   $('#plast').classList.toggle('flash', !!last && R.flash === last.id && Date.now() - ms(last.at) < 60000);
+  let mode = 'app'; try { mode = localStorage.getItem('qrmenu-wa-mode') || 'app'; } catch (e) { }
+  const wo = $('#waopt'); if (wo) wo.innerHTML = `${x.waMode} ${['app', 'web'].map(k => `<button class="btn sm${mode === k ? ' pri' : ''}" data-wamode="${k}">${k === 'app' ? x.waApp : x.waWeb}</button>`).join('')}`;
   const tc = $('#tc-pager'); if (tc) { const n = by(['wait']).length; tc.textContent = n ? '· ' + n : ''; }
 }
 async function actPager(e) {
+  const m = e.target.closest('[data-wamode]');
+  if (m) { try { localStorage.setItem('qrmenu-wa-mode', m.dataset.wamode); } catch (x) { } return drawPager(); }
   const b = e.target.closest('[data-pst]'); if (!b) return;
-  const st = b.dataset.pst;
+  const st = b.dataset.pst, p = R.pagers.find(x => x.id === b.dataset.pid);
+  if (st === 'wa') { if (p) openWA(p); return; }
+  // جاهز والتنبيه ما يوصل للزبون: نفتح الواتساب على طول بنفس الضغطة
+  if (st === 'ready' && p && !alertOk(p)) openWA(p);
   if (st === 'cancelled' && !confirm(t().pcancelQ(b.dataset.pnum))) return;
   b.disabled = true;
   try {

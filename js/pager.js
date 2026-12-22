@@ -12,6 +12,9 @@ const L = {
     isOn: 'التنبيه شغّال', isOnS: 'تقدر تقفل الجوال، وبيرن لك أول ما يجهز طلبك',
     tipsT: 'عشان توصلك الرنة:', tips: b => ['ارفع صوت الجوال', `خلّ ${b} مفتوح، ولا تقفله من الخلفية`, 'أجّل سناب وتيك توك والمقاطع والأغاني لين يجهز طلبك، لأنها توقف التنبيه'],
     browser: { safari: 'سفاري', chrome: 'كروم', other: 'المتصفح' },
+    waT: 'احتياط لو ما وصلك التنبيه', waS: 'لو فتحت سناب أو تيك توك أو قفلت المتصفح، نرسل لك واتساب أول ما يجهز طلبك',
+    waPh: 'رقم جوالك 05xxxxxxxx', waSave: 'احفظ رقمي', waOk: n => `بنرسل لك واتساب على <span dir="ltr">${n}</span> لو ما وصلك التنبيه`,
+    waEdit: 'تعديل', waBad: 'اكتب رقم جوال سعودي يبدأ بـ 05', waFail: 'ما انحفظ الرقم، جرب مرة ثانية',
     ready: 'طلبك جاهز', readyS: 'تفضل استلمه من الكاونتر', coming: 'جاي', thanks: 'ننتظرك عند الكاونتر',
     done: 'بالعافية', doneS: 'استلمت طلبك، نتمنى يعجبك', cancelled: 'انلغى هذا الرقم', cancelledS: 'لو فيه شي كلّم الكاشير',
     fresh: 'طلب جديد؟ خذ رقم', failed: 'ما قدرت آخذ لك رقم، تأكد من الإنترنت', retry: 'جرب مرة ثانية',
@@ -26,6 +29,9 @@ const L = {
     isOn: 'Alert is on', isOnS: 'You can lock your phone. It will ring as soon as your order is ready',
     tipsT: 'So the ring reaches you:', tips: b => ['Turn your volume up', `Keep ${b} open, and please don't close it from the app switcher`, 'Hold off on Snapchat, TikTok, videos and music until your order is ready, as they stop the alert'],
     browser: { safari: 'Safari', chrome: 'Chrome', other: 'your browser' },
+    waT: "Backup if the alert doesn't reach you", waS: 'If you open Snapchat or TikTok, or close your browser, we will WhatsApp you as soon as your order is ready',
+    waPh: 'Your mobile 05xxxxxxxx', waSave: 'Save my number', waOk: n => `We will WhatsApp you on <span dir="ltr">${n}</span> if the alert doesn't reach you`,
+    waEdit: 'Edit', waBad: 'Enter a Saudi mobile number starting with 05', waFail: "Couldn't save your number. Try again",
     ready: 'Your order is ready', readyS: 'Please pick it up at the counter', coming: 'On my way', thanks: 'See you at the counter',
     done: 'Enjoy', doneS: 'You picked up your order. Enjoy it', cancelled: 'This number was cancelled', cancelledS: 'Please ask the cashier if anything is wrong',
     fresh: 'New order? Get a number', failed: "Couldn't get you a number. Check your connection", retry: 'Try again',
@@ -259,6 +265,34 @@ function release() {
   meta();
 }
 
+// ===== احتياط الواتساب =====
+// الزبون يحفظ رقمه مرة، ولو ما وصله التنبيه يفتح للكاشير واتساب برسالة جاهزة. مجاني، بدون أي خدمة مدفوعة
+const WAK = 'qrmenu-wa-phone';
+export const waNorm = v => { const d = String(v || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '').replace(/^00/, ''); const m = d.match(/^(?:966|0)?(5\d{8})$/); return m ? '966' + m[1] : null; };
+const waShow = p => p ? '0' + p.slice(3) : '';
+const waSaved = () => { try { return JSON.parse(localStorage.getItem(WAK + '-' + P.cur.id) || 'null'); } catch (e) { return null; } };
+function waHTML() {
+  const x = t(), saved = waSaved();
+  if (saved && !P.waEdit) return `<div class="pgwa ok">${icon('check')}<div><b>${x.waOk(waShow(saved))}</b><button class="lnk" id="waedit">${x.waEdit}</button></div></div>`;
+  let last = ''; try { last = localStorage.getItem(WAK) || ''; } catch (e) { }
+  return `<form class="pgwa" id="waf"><b>💬 ${x.waT}</b><small>${x.waS}</small>
+    <div class="row"><input id="wan" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="${x.waPh}" value="${esc(last ? waShow(last) : '')}" required>
+    <button class="btn pri" type="submit">${x.waSave}</button></div>${P.waErr ? `<small class="warn">${x[P.waErr]}</small>` : ''}</form>`;
+}
+async function waSave(e) {
+  e.preventDefault();
+  const ph = waNorm(P.app.querySelector('#wan').value);
+  if (!ph) { P.waErr = 'waBad'; return paint(); }
+  const btn = P.app.querySelector('#waf button'); if (btn) btn.disabled = true;
+  try {
+    const { F, db } = await fbFull();
+    await F.setDoc(F.doc(db, 'pagerPhones', P.cur.id), { phone: ph, branch: P.cafe.id, day: riyadhDay(), at: F.serverTimestamp() });
+    try { localStorage.setItem(WAK, ph); localStorage.setItem(WAK + '-' + P.cur.id, JSON.stringify(ph)); } catch (x) { }
+    P.waErr = ''; P.waEdit = false; dlog('wa saved');
+  } catch (x) { console.warn('wa', x); P.waErr = 'waFail'; dlog('wa FAILED ' + (x.code || x.name)); }
+  paint();
+}
+
 // ===== الصفحة =====
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.49 1.09 6.33L12 17.31l-5.69 2.99 1.09-6.33-4.6-4.49 6.36-.92z"/></svg>';
 const rated = () => { try { return !!localStorage.getItem(RK('p-' + P.cur.id)); } catch (e) { return false; } };
@@ -304,6 +338,7 @@ function paint() {
       ${st === 'wait' ? (P.armed ? `<div class="pgon">${icon('check')}<div><b>${x.isOn}</b><small>${x.isOnS}</small></div></div>
         <div class="pgtips"><b>${x.tipsT}</b><ul>${x.tips(browserName()).map(s => `<li>${s}</li>`).join('')}</ul></div>`
         : `<button class="pgarm" id="arm"><span class="bell">🔔</span><span><b>${x.on}</b><small>${x.onS}</small></span></button>`) : ''}
+      ${st === 'wait' || (st === 'ready' && !P.ack) ? waHTML() : ''}
       ${st === 'ready' && !P.ack ? `<button class="btn pgcome" id="come">${x.coming} 🏃</button>` : ''}
       ${st === 'done' ? rateHTML() : ''}
       ${st === 'done' || st === 'cancelled' ? `<button class="btn" id="fresh">${x.fresh}</button>` : ''}
@@ -330,6 +365,8 @@ function paint() {
   const g = $('#again'); if (g) g.onclick = take;
   const f = $('#fresh'); if (f) f.onclick = () => { P.unsub?.(); hush(); take(); };
   const cm = $('#come'); if (cm) cm.onclick = () => { P.ack = true; hush(); paint(); };
+  const wf = $('#waf'); if (wf) wf.onsubmit = waSave;
+  const we = $('#waedit'); if (we) we.onclick = () => { P.waEdit = true; paint(); };
   P.app.querySelectorAll('.stars .star').forEach(s => s.onclick = () => {
     try { localStorage.setItem(RK('p-' + P.cur.id), s.dataset.n); } catch (e) { }
     setTimeout(paint, 300);
