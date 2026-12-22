@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تجربة رنة البيجر</title>
+<style>
+  body{font:16px/1.5 system-ui,-apple-system,sans-serif;margin:0;padding:16px;background:#f4f4f2;color:#111}
+  h1{font-size:20px;margin:0 0 4px}
+  p{margin:0 0 12px;color:#555;font-size:14px}
+  .b{display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:14px;font:600 17px system-ui;background:#0d7f84;color:#fff;text-align:start}
+  .b small{display:block;font-weight:400;font-size:13px;opacity:.9}
+  .b.alt{background:#3a1220}
+  .b.gray{background:#666}
+  #st{padding:10px;border-radius:12px;background:#fff;border:1px solid #ddd;margin:10px 0;font-size:14px}
+  #log{direction:ltr;text-align:left;font:12px/1.45 ui-monospace,Menlo,monospace;background:#111;color:#cfc;padding:10px;border-radius:12px;white-space:pre-wrap;max-height:45vh;overflow:auto}
+</style>
+</head>
+<body>
+<h1>تجربة رنة البيجر</h1>
+<p>ارفع صوت الجوال. اضغط الأزرار بالترتيب، وبعد كل تجربة صوّر الشاشة وأرسلها.</p>
+<button class="b" id="arm">1. شغّل التنبيه<small>المفروض ما تسمع شي تقريباً</small></button>
+<button class="b" id="nowA">2. رن الحين (الطريقة أ)<small>يقفز لآخر الملف</small></button>
+<button class="b alt" id="nowB">3. رن الحين (الطريقة ب)<small>ملف رنة ثاني</small></button>
+<button class="b" id="lateA">4. رن بعد 30 ثانية (أ)<small>اضغط واقفل الجوال على طول</small></button>
+<button class="b alt" id="lateB">5. رن بعد 30 ثانية (ب)<small>اضغط واقفل الجوال على طول</small></button>
+<button class="b gray" id="stop">وقّف الرنة</button>
+<div id="st">—</div>
+<div id="log"></div>
+<script>
+const RS = 3600, $ = s => document.getElementById(s), L = $('log'), t0 = Date.now();
+const log = m => { const s = ((Date.now() - t0) / 1000).toFixed(1).padStart(6); L.textContent = s + 's  ' + m + '\n' + L.textContent; };
+log(navigator.userAgent.replace(/^Mozilla\/5.0 /, ''));
+const hum = new Audio('../../snd/pager-alert.m4a'); hum.preload = 'auto';
+const rng = new Audio('../../snd/ring.mp3'); rng.preload = 'auto'; rng.loop = true;
+['play', 'playing', 'pause', 'seeking', 'seeked', 'waiting', 'stalled', 'ended', 'error', 'loadedmetadata', 'canplay'].forEach(e => {
+  hum.addEventListener(e, () => log('hum ' + e + (e === 'error' ? ' code=' + (hum.error && hum.error.code) : '') + ' t=' + hum.currentTime.toFixed(1)));
+  rng.addEventListener(e, () => log('ring2 ' + e + (e === 'error' ? ' code=' + (rng.error && rng.error.code) : '')));
+});
+document.addEventListener('visibilitychange', () => log('visibility ' + document.visibilityState));
+let lastTick = Date.now();
+setInterval(() => {
+  const now = Date.now(), gap = now - lastTick; lastTick = now;
+  if (gap > 4000) log('JS كان واقف ' + (gap / 1000).toFixed(0) + ' ثانية');
+  $('st').textContent = `hum: ${hum.paused ? 'واقف' : 'شغّال'} · t=${hum.currentTime.toFixed(1)} · المدة=${isFinite(hum.duration) ? hum.duration.toFixed(0) : '?'} · ready=${hum.readyState}  |  ring2: ${rng.paused ? 'واقف' : 'شغّال'}`;
+  if (hum.currentTime >= RS - 1 && !window.ringingA) hum.currentTime = 0;
+}, 1000);
+$('arm').onclick = async () => {
+  try { hum.currentTime = 0; await hum.play(); log('hum.play OK'); } catch (e) { log('hum.play FAILED ' + e.name + ': ' + e.message); }
+  try { rng.muted = true; await rng.play(); rng.pause(); rng.currentTime = 0; rng.muted = false; log('ring2 unlocked OK'); } catch (e) { log('ring2 unlock FAILED ' + e.name); }
+  if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'تجربة البيجر', artist: 'مكس آيس' }); } catch (e) { } }
+};
+const ringA = () => { window.ringingA = true; log('ringA: seek to ' + RS + ' (paused=' + hum.paused + ')'); try { hum.currentTime = RS; } catch (e) { log('seek FAILED ' + e.name); } if (hum.paused) hum.play().then(() => log('hum.play OK'), e => log('hum.play FAILED ' + e.name)); setTimeout(() => log('after 2s hum t=' + hum.currentTime.toFixed(1)), 2000); };
+const ringB = () => { log('ringB: play ring2'); rng.currentTime = 0; rng.play().then(() => log('ring2.play OK'), e => log('ring2.play FAILED ' + e.name + ': ' + e.message)); };
+$('nowA').onclick = ringA;
+$('nowB').onclick = ringB;
+$('lateA').onclick = () => { log('A بعد 30 ثانية…'); setTimeout(ringA, 30000); };
+$('lateB').onclick = () => { log('B بعد 30 ثانية…'); setTimeout(ringB, 30000); };
+$('stop').onclick = () => { window.ringingA = false; if (hum.currentTime >= RS - 1) hum.currentTime = 0; rng.pause(); log('stop'); };
+</script>
+</body>
+</html>
