@@ -153,29 +153,33 @@ async function poll() {
 }
 
 // ===== الصوت =====
-// ملف واحد: أوله رنة 45 ثانية، وبعدها ساعة همس منخفض جداً ما ينسمع تقريباً.
-// بعد ضغطة الزبون يشتغل الهمس، فيعتبر الجوال إن الصفحة تشغّل صوت ويخليها شغالة حتى لو انقفلت الشاشة،
-// ولما يجهز الطلب نرجع لأول الملف فيرن. ما نبدّل الملف أبداً، لأن تبديله والجوال مقفل ما يضبط في الآيفون
-const RING_LEN = 45;
+// ملف واحد: ساعة همس منخفض جداً ما ينسمع تقريباً، وفي آخره رنة 45 ثانية.
+// بعد ضغطة الزبون يشتغل الهمس من أول الملف، فيعتبر الجوال إن الصفحة تشغّل صوت ويخليها شغالة حتى لو انقفلت الشاشة،
+// ولما يجهز الطلب نقفز لآخر الملف فيرن. الملف m4a عشان القفز يكون دقيق في الآيفون، وما نبدّل الملف أبداً
+const RING_START = 3600, RING_LEN = 45;
 let KA = null, buzz = null, flash = null, pollT = null;
 function audio() {
   if (KA) return KA;
-  KA = new Audio('snd/pager-alert.mp3#t=' + RING_LEN);
+  KA = new Audio('snd/pager-alert.m4a');
   KA.preload = 'auto';
-  KA.addEventListener('loadedmetadata', () => { if (P && !P.ringing && KA.currentTime < RING_LEN - 1) KA.currentTime = RING_LEN; });
   KA.addEventListener('timeupdate', () => {
     if (!P) return;
-    if (P.ringing && KA.currentTime >= RING_LEN - 0.4) { if (++P.loops < 3) KA.currentTime = 0; else P.ringing = false; }
-    else if (!P.ringing && KA.currentTime < RING_LEN - 1) KA.currentTime = RING_LEN; // ما يرن بالغلط
+    const c = KA.currentTime;
+    if (P.ringing && c >= RING_START + RING_LEN - 0.4) { if (++P.loops < 3) KA.currentTime = RING_START; else { P.ringing = false; KA.currentTime = 0; } }
+    else if (!P.ringing && c >= RING_START - 1) KA.currentTime = 0; // ما يرن بالغلط
   });
-  KA.addEventListener('ended', () => { if (P && P.armed) { KA.currentTime = RING_LEN; KA.play().catch(() => { }); } });
-  KA.addEventListener('pause', () => { if (P && P.armed && !P.releasing) { P.armed = false; paint(); } });
+  KA.addEventListener('ended', () => {
+    if (!P || !P.armed) return;
+    if (P.ringing && ++P.loops < 3) KA.currentTime = RING_START; else { P.ringing = false; KA.currentTime = 0; }
+    KA.play().catch(() => { });
+  });
+  KA.addEventListener('pause', () => { if (P && P.armed && !P.releasing && !KA.ended) { P.armed = false; paint(); } });
   return KA;
 }
 async function arm() {
   const a = audio();
   P.releasing = false;
-  try { if (!P.ringing && a.readyState > 0) a.currentTime = RING_LEN; await a.play(); } catch (e) { console.warn('pager audio', e); }
+  try { if (!P.ringing && a.currentTime >= RING_START - 1) a.currentTime = 0; await a.play(); } catch (e) { console.warn('pager audio', e); }
   await wake();
   if (!P.visBound) {
     P.visBound = true;
@@ -212,7 +216,7 @@ function meta() {
 function ring() {
   const a = audio();
   P.ringing = true; P.loops = 0;
-  a.currentTime = 0;
+  a.currentTime = RING_START;
   if (a.paused) a.play().catch(() => { });
   clearInterval(buzz); clearInterval(flash);
   if (navigator.vibrate) { navigator.vibrate([400, 200, 400, 200, 400]); buzz = setInterval(() => navigator.vibrate([400, 200, 400, 200, 400]), 2400); }
@@ -221,7 +225,7 @@ function ring() {
 // يوقف الرنة بس يخلي الهمس شغّال عشان الصفحة تبقى صاحية
 function hush() {
   if (P) P.ringing = false;
-  if (KA && KA.currentTime < RING_LEN) KA.currentTime = RING_LEN;
+  if (KA && KA.currentTime >= RING_START - 1) KA.currentTime = 0;
   if (buzz) { clearInterval(buzz); buzz = null; try { navigator.vibrate?.(0); } catch (e) { } }
   clearInterval(flash);
   if (P) document.title = t().title;
