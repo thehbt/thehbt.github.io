@@ -364,9 +364,10 @@ const pad3 = n => String(n).padStart(3, '0');
 let DING = null;
 function ding() { if (!R.started) return; if (!DING) { DING = new Audio('snd/ding.mp3'); DING.volume = 1; } DING.currentTime = 0; DING.play().catch(() => { }); }
 function listenPager(F, db) {
+  // أرقام اليوم وأمس (عشان اللي أخذ رقم قبل منتصف الليل). لو القاعدة طلبت فهرس، نكتفي باليوم
   const days = [riyadhDay(new Date(Date.now() - 86400000)), R.day];
   let first = true;
-  const q = F.query(F.collection(db, 'pagers'), F.where('branch', '==', R.b.id), F.where('day', 'in', days));
+  const q = F.query(F.collection(db, 'pagers'), F.where('branch', '==', R.b.id), R.pOneDay ? F.where('day', '==', R.day) : F.where('day', 'in', days));
   R.unsubPager = F.onSnapshot(q, snap => {
     net('');
     const fresh = snap.docChanges().filter(c => c.type === 'added' && c.doc.data().status === 'wait');
@@ -378,7 +379,11 @@ function listenPager(F, db) {
     }
     first = false;
     drawPager();
-  }, e => { console.warn('pagers', e); net(e.code === 'permission-denied' ? 'noPerm' : 'lost'); });
+  }, e => {
+    console.warn('pagers', e);
+    if (e.code === 'failed-precondition' && !R.pOneDay) { R.pOneDay = true; return listenPager(F, db); }
+    net(e.code === 'permission-denied' ? 'noPerm' : 'lost');
+  });
 }
 const ms = v => v?.toMillis?.() || 0;
 function pcard(p) {
