@@ -2,13 +2,14 @@
 // الرقم ينحفظ في الجوال: لو صوّر الكود مرة ثانية وطلبه ما خلص، يطلع له نفس الرقم
 import { esc, tr, icon, applyTheme } from './util.js';
 import { fbLite, fbFull, riyadhDay } from './fb.js';
+import { CONFIG } from './config.js';
 
 const L = {
   ar: {
     title: 'البيجر', your: 'رقمك', getting: 'جاري أخذ رقمك…', lang: 'EN',
     wait: 'طلبك يتجهز', waitS: 'خل هذي الصفحة مفتوحة، وجوالك يرن أول ما يجهز طلبك',
     on: 'شغّل التنبيه', onS: 'اضغط هنا عشان يرن جوالك لما يجهز طلبك',
-    isOn: 'التنبيه شغّال', isOnS: 'ارفع صوت الجوال، وخل الشاشة على هذي الصفحة',
+    isOn: 'التنبيه شغّال', isOnS: 'ارفع صوت الجوال، وخل الصفحة مفتوحة، ولا تشغّل مقاطع أو أغاني لين يجهز طلبك',
     ready: 'طلبك جاهز', readyS: 'تفضل استلمه من الكاونتر', coming: 'جاي', thanks: 'ننتظرك عند الكاونتر',
     done: 'بالعافية', doneS: 'استلمت طلبك، نتمنى يعجبك', cancelled: 'انلغى هذا الرقم', cancelledS: 'لو فيه شي كلّم الكاشير',
     fresh: 'طلب جديد؟ خذ رقم', failed: 'ما قدرت آخذ لك رقم، تأكد من الإنترنت', retry: 'جرب مرة ثانية',
@@ -20,7 +21,7 @@ const L = {
     title: 'Pager', your: 'Your number', getting: 'Getting your number…', lang: 'ع',
     wait: 'Your order is being prepared', waitS: 'Keep this page open. Your phone will ring as soon as your order is ready',
     on: 'Turn on the alert', onS: 'Tap here so your phone rings when your order is ready',
-    isOn: 'Alert is on', isOnS: 'Turn your volume up and keep the screen on this page',
+    isOn: 'Alert is on', isOnS: "Turn your volume up, keep this page open, and don't play videos or music until your order is ready",
     ready: 'Your order is ready', readyS: 'Please pick it up at the counter', coming: 'On my way', thanks: 'See you at the counter',
     done: 'Enjoy', doneS: 'You picked up your order. Enjoy it', cancelled: 'This number was cancelled', cancelledS: 'Please ask the cashier if anything is wrong',
     fresh: 'New order? Get a number', failed: "Couldn't get you a number. Check your connection", retry: 'Try again',
@@ -58,7 +59,7 @@ const keep = r => { try { localStorage.setItem(KEY(), JSON.stringify(r)); } catc
 export function pagerStop() {
   if (!P) return;
   P.unsub?.(); P.unsub = null; P.gone = true;
-  hush();
+  release();
   document.getElementById('pgpill')?.remove();
   document.body.classList.remove('pgready');
   try { P.lock?.release(); } catch (e) { }
@@ -112,50 +113,124 @@ async function follow() {
   const { F, db } = await fbFull();
   if (!P || P.gone) return;
   P.unsub?.();
-  let first = true;
+  P.first = true;
   P.unsub = F.onSnapshot(F.doc(db, 'pagers', P.cur.id), s => {
     if (!P) return;
     P.err = '';
-    if (!s.exists()) { P.st = 'cancelled'; return paint(); }
-    const d = s.data(), was = P.st, rings = d.rings || 0;
-    // رقم قديم ما انقفل (الكاشير نسى يضغط استلم): رقم جديد
-    if (first && ['wait', 'ready'].includes(d.status) && Date.now() - (d.at?.toMillis?.() || Date.now()) > 3 * 3600e3) { P.unsub?.(); return take(); }
-    first = false;
-    // الرقم خلص من زمان: الزبون جاي بطلب جديد
-    if (['done', 'cancelled'].includes(d.status) && was !== d.status && (Date.now() - (d.statusAt?.toMillis?.() || 0)) > 15 * 60e3) { P.unsub?.(); return take(); }
-    P.st = d.status; P.num = d.num;
-    if (d.status === 'ready' && (was !== 'ready' || rings > (P.rings || 0))) { P.ack = false; ring(); }
-    if (d.status !== 'ready') hush();
-    P.rings = rings;
-    paint();
+    if (!s.exists()) { P.st = 'cancelled'; release(); return paint(); }
+    const d = s.data();
+    onData({ status: d.status, num: d.num, rings: d.rings || 0, at: d.at?.toMillis?.() || Date.now(), statusAt: d.statusAt?.toMillis?.() || 0 });
   }, e => { console.warn('pager', e); if (P) { P.err = 'lost'; paint(); } });
 }
 
-// ===== الصوت والشاشة الصاحية: تحتاج ضغطة من الزبون أول مرة =====
-let AU = null;
-const audio = () => { if (!AU) { AU = new Audio('snd/ring.mp3'); AU.preload = 'auto'; AU.loop = true; } return AU; };
+function onData(d) {
+  if (!P) return;
+  const was = P.st;
+  // رقم قديم ما انقفل (الكاشير نسى يضغط استلم): رقم جديد
+  if (P.first && ['wait', 'ready'].includes(d.status) && Date.now() - d.at > 3 * 3600e3) { P.first = false; P.unsub?.(); return take(); }
+  P.first = false;
+  // الرقم خلص من زمان: الزبون جاي بطلب جديد
+  if (['done', 'cancelled'].includes(d.status) && was !== d.status && Date.now() - d.statusAt > 15 * 60e3) { P.unsub?.(); return take(); }
+  if (d.status === was && d.rings === P.rings && d.num === P.num) return;
+  P.st = d.status; P.num = d.num;
+  if (d.status === 'ready' && (was !== 'ready' || d.rings > (P.rings || 0))) { P.ack = false; ring(); }
+  if (d.status !== 'ready') hush();
+  if (['done', 'cancelled'].includes(d.status)) release();
+  P.rings = d.rings;
+  meta(); paint();
+}
+
+// احتياط: لما الجوال مقفل، نسأل عن الحالة كل 15 ثانية بطلب عادي غير الاتصال المباشر
+const REST = id => `https://firestore.googleapis.com/v1/projects/${CONFIG.firebase.projectId}/databases/(default)/documents/pagers/${id}?key=${CONFIG.firebase.apiKey}`;
+async function poll() {
+  if (!P?.cur || !['wait', 'ready'].includes(P.st) || document.visibilityState === 'visible') return;
+  try {
+    const r = await fetch(REST(P.cur.id), { cache: 'no-store' });
+    if (!r.ok) return;
+    const f = (await r.json()).fields || {}, n = v => +(v?.integerValue ?? v?.doubleValue ?? 0), ts = v => v?.timestampValue ? Date.parse(v.timestampValue) : 0;
+    onData({ status: f.status?.stringValue, num: n(f.num), rings: n(f.rings), at: ts(f.at) || Date.now(), statusAt: ts(f.statusAt) });
+  } catch (e) { }
+}
+
+// ===== الصوت =====
+// ملف واحد: أوله رنة 45 ثانية، وبعدها ساعة همس منخفض جداً ما ينسمع تقريباً.
+// بعد ضغطة الزبون يشتغل الهمس، فيعتبر الجوال إن الصفحة تشغّل صوت ويخليها شغالة حتى لو انقفلت الشاشة،
+// ولما يجهز الطلب نرجع لأول الملف فيرن. ما نبدّل الملف أبداً، لأن تبديله والجوال مقفل ما يضبط في الآيفون
+const RING_LEN = 45;
+let KA = null, buzz = null, flash = null, pollT = null;
+function audio() {
+  if (KA) return KA;
+  KA = new Audio('snd/pager-alert.mp3#t=' + RING_LEN);
+  KA.preload = 'auto';
+  KA.addEventListener('loadedmetadata', () => { if (P && !P.ringing && KA.currentTime < RING_LEN - 1) KA.currentTime = RING_LEN; });
+  KA.addEventListener('timeupdate', () => {
+    if (!P) return;
+    if (P.ringing && KA.currentTime >= RING_LEN - 0.4) { if (++P.loops < 3) KA.currentTime = 0; else P.ringing = false; }
+    else if (!P.ringing && KA.currentTime < RING_LEN - 1) KA.currentTime = RING_LEN; // ما يرن بالغلط
+  });
+  KA.addEventListener('ended', () => { if (P && P.armed) { KA.currentTime = RING_LEN; KA.play().catch(() => { }); } });
+  KA.addEventListener('pause', () => { if (P && P.armed && !P.releasing) { P.armed = false; paint(); } });
+  return KA;
+}
 async function arm() {
   const a = audio();
-  try { a.muted = true; await a.play(); a.pause(); a.currentTime = 0; } catch (e) { }
-  a.muted = false;
+  P.releasing = false;
+  try { if (!P.ringing && a.readyState > 0) a.currentTime = RING_LEN; await a.play(); } catch (e) { console.warn('pager audio', e); }
   await wake();
-  if (!P.visBound) { P.visBound = true; document.addEventListener('visibilitychange', () => { if (P && document.visibilityState === 'visible') { wake(); if (P.st === 'ready' && !P.ack) ring(); } }); }
+  if (!P.visBound) {
+    P.visBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (!P) return;
+      if (document.visibilityState === 'visible') { wake(); if (P.st === 'ready' && !P.ack && !P.ringing) ring(); }
+      else poll();
+    });
+  }
+  clearInterval(pollT); pollT = setInterval(poll, 15000);
+  if ('mediaSession' in navigator) {
+    try {
+      navigator.mediaSession.setActionHandler('play', () => { audio().play().catch(() => { }); });
+      navigator.mediaSession.setActionHandler('pause', () => { audio().pause(); });
+    } catch (e) { }
+  }
   if (navigator.vibrate) navigator.vibrate(60);
-  P.armed = true; paint();
+  P.armed = !a.paused; meta(); paint();
 }
 async function wake() { try { if ('wakeLock' in navigator && !(P.lock && !P.lock.released)) P.lock = await navigator.wakeLock.request('screen'); } catch (e) { } }
-let buzz = null, flash = null;
+// اسم المقهى ورقم الزبون على شاشة القفل (مكان اسم الأغنية)
+function meta() {
+  if (!P || !('mediaSession' in navigator) || !window.MediaMetadata) return;
+  const x = t(), n = pad3(P.num || P.cur?.num || 0), c = P.cafe;
+  if (!P.armed || !['wait', 'ready'].includes(P.st)) { navigator.mediaSession.metadata = null; return; }
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: P.st === 'ready' ? `🔔 ${x.ready} · ${n}` : `${x.your} ${n} · ${x.wait}`,
+      artist: tr(c.name, P.lang), album: x.title,
+      artwork: c.logo && !String(c.logo).startsWith('data:') ? [{ src: new URL(c.logo, location.href).href, sizes: '512x512' }] : []
+    });
+  } catch (e) { }
+}
 function ring() {
-  const a = audio(); a.loop = true; a.currentTime = 0; a.play().catch(() => { });
+  const a = audio();
+  P.ringing = true; P.loops = 0;
+  a.currentTime = 0;
+  if (a.paused) a.play().catch(() => { });
   clearInterval(buzz); clearInterval(flash);
   if (navigator.vibrate) { navigator.vibrate([400, 200, 400, 200, 400]); buzz = setInterval(() => navigator.vibrate([400, 200, 400, 200, 400]), 2400); }
   let f = false; flash = setInterval(() => { f = !f; document.title = f ? '🔔 ' + t().ready : t().title; }, 900);
 }
+// يوقف الرنة بس يخلي الهمس شغّال عشان الصفحة تبقى صاحية
 function hush() {
-  if (AU) { AU.pause(); AU.currentTime = 0; }
+  if (P) P.ringing = false;
+  if (KA && KA.currentTime < RING_LEN) KA.currentTime = RING_LEN;
   if (buzz) { clearInterval(buzz); buzz = null; try { navigator.vibrate?.(0); } catch (e) { } }
   clearInterval(flash);
   if (P) document.title = t().title;
+}
+function release() {
+  hush();
+  clearInterval(pollT);
+  if (KA && P) { P.releasing = true; KA.pause(); P.armed = false; }
+  meta();
 }
 
 // ===== الصفحة =====
