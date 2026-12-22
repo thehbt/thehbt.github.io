@@ -10,7 +10,7 @@ const L = {
     wait: 'طلبك يتجهز', waitS: 'خل هذي الصفحة مفتوحة، وجوالك يرن أول ما يجهز طلبك',
     on: 'شغّل التنبيه', onS: 'اضغط هنا عشان يرن جوالك لما يجهز طلبك',
     isOn: 'التنبيه شغّال', isOnS: 'تقدر تقفل الجوال، وبيرن لك أول ما يجهز طلبك',
-    tipsT: 'عشان توصلك الرنة:', tips: b => ['ارفع صوت الجوال', `خلّ ${b} مفتوح، ولا تقفله من الخلفية`, 'أجّل المقاطع والأغاني لين يجهز طلبك'],
+    tipsT: 'عشان توصلك الرنة:', tips: b => ['ارفع صوت الجوال', `خلّ ${b} مفتوح، ولا تقفله من الخلفية`, 'أجّل سناب وتيك توك والمقاطع والأغاني لين يجهز طلبك، لأنها توقف التنبيه'],
     browser: { safari: 'سفاري', chrome: 'كروم', other: 'المتصفح' },
     ready: 'طلبك جاهز', readyS: 'تفضل استلمه من الكاونتر', coming: 'جاي', thanks: 'ننتظرك عند الكاونتر',
     done: 'بالعافية', doneS: 'استلمت طلبك، نتمنى يعجبك', cancelled: 'انلغى هذا الرقم', cancelledS: 'لو فيه شي كلّم الكاشير',
@@ -24,7 +24,7 @@ const L = {
     wait: 'Your order is being prepared', waitS: 'Keep this page open. Your phone will ring as soon as your order is ready',
     on: 'Turn on the alert', onS: 'Tap here so your phone rings when your order is ready',
     isOn: 'Alert is on', isOnS: 'You can lock your phone. It will ring as soon as your order is ready',
-    tipsT: 'So the ring reaches you:', tips: b => ['Turn your volume up', `Keep ${b} open, and please don't close it from the app switcher`, 'Hold off on videos and music until your order is ready'],
+    tipsT: 'So the ring reaches you:', tips: b => ['Turn your volume up', `Keep ${b} open, and please don't close it from the app switcher`, 'Hold off on Snapchat, TikTok, videos and music until your order is ready, as they stop the alert'],
     browser: { safari: 'Safari', chrome: 'Chrome', other: 'your browser' },
     ready: 'Your order is ready', readyS: 'Please pick it up at the counter', coming: 'On my way', thanks: 'See you at the counter',
     done: 'Enjoy', doneS: 'You picked up your order. Enjoy it', cancelled: 'This number was cancelled', cancelledS: 'Please ask the cashier if anything is wrong',
@@ -188,6 +188,7 @@ function audio() {
     KA.play().catch(() => { });
   });
   KA.addEventListener('pause', () => { dlog('audio pause t=' + KA.currentTime.toFixed(1)); if (P && P.armed && !P.releasing && !KA.ended) { P.armed = false; beat(); paint(); } });
+  KA.addEventListener('playing', () => { if (P && !P.armed && P.wasArmed && !P.releasing && ['wait', 'ready'].includes(P.st)) { P.armed = true; beat(); meta(); paint(); } });
   if (DEBUG) ['play', 'playing', 'seeked', 'waiting', 'stalled', 'ended', 'error'].forEach(e => KA.addEventListener(e, () => dlog('audio ' + e + ' t=' + KA.currentTime.toFixed(1) + (e === 'error' ? ' code=' + KA.error?.code : ''))));
   return KA;
 }
@@ -200,7 +201,11 @@ async function arm() {
     P.visBound = true;
     document.addEventListener('visibilitychange', () => {
       if (!P) return;
-      if (document.visibilityState === 'visible') { wake(); if (P.st === 'ready' && !P.ack && !P.ringing) ring(); }
+      if (document.visibilityState === 'visible') {
+        wake();
+        if (P.wasArmed && !P.armed && ['wait', 'ready'].includes(P.st)) audio().play().then(() => dlog('resumed'), e => dlog('resume FAILED ' + e.name));
+        if (P.st === 'ready' && !P.ack && !P.ringing) ring();
+      }
       else poll();
     });
   }
@@ -213,7 +218,7 @@ async function arm() {
     } catch (e) { }
   }
   if (navigator.vibrate) navigator.vibrate(60);
-  P.armed = !a.paused; meta(); paint(); beat();
+  P.armed = !a.paused; if (P.armed) P.wasArmed = true; meta(); paint(); beat();
 }
 async function wake() { try { if ('wakeLock' in navigator && !(P.lock && !P.lock.released)) P.lock = await navigator.wakeLock.request('screen'); } catch (e) { } }
 // اسم المقهى ورقم الزبون على شاشة القفل (مكان اسم الأغنية)
@@ -250,7 +255,7 @@ function hush() {
 function release() {
   hush();
   clearInterval(pollT); clearInterval(beatT);
-  if (KA && P) { P.releasing = true; KA.pause(); P.armed = false; }
+  if (KA && P) { P.releasing = true; KA.pause(); P.armed = false; P.wasArmed = false; }
   meta();
 }
 
