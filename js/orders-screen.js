@@ -1,25 +1,75 @@
 // شاشة استقبال الطلبات في المقهى (#orders): تفتح على التابلت، وتسمع للطلبات الجديدة لحظة وصولها
+// عربي وإنجليزي: لغة الشاشة يختارها الكاشير، والطلب يتعرض بلغته مهما كانت لغة الزبون
 import { esc, tr, money, icon, toast, applyTheme } from './util.js';
 import { fbFull, fbAuth, googleSignIn, currentUser, riyadhDay, staffSignIn, staffName } from './fb.js';
 import { store } from './store.js';
+import { loadWithUpdates } from './updates.js';
 import { CONFIG } from './config.js';
 
-const ST = {
-  new: { t: 'جديد', next: 'preparing', btn: 'قبول وتجهيز' },
-  preparing: { t: 'يتجهز', next: 'ready', btn: 'جاهز، طالع للسيارة' },
-  ready: { t: 'طالع للسيارة', next: 'done', btn: 'تم التسليم' }
+const T = {
+  ar: {
+    title: 'طلبات السيارات', loading: 'جاري التحميل…', switchTo: 'English',
+    loginHint: 'ادخل باسم المستخدم وكلمة السر اللي سواها المدير لهذا الجهاز.', user: 'اسم المستخدم', pass: 'كلمة السر',
+    enter: 'دخول', entering: 'جاري الدخول…', google: 'دخول المدير بحساب Google', signoutCur: 'تسجيل خروج من الحساب الحالي',
+    tooMany: 'محاولات كثيرة، انتظر دقايق وجرب مرة ثانية', noNet: 'ما فيه إنترنت، تأكد من الاتصال', wrong: 'اسم المستخدم أو كلمة السر غلط',
+    gFail: 'ما قدرت أسجل الدخول، جرب مرة ثانية',
+    noAccess: w => `الحساب «${w}» ما له صلاحية على الطلبات. المدير يضيف الحسابات من لوحة التحكم، صفحة «بيانات الفروع».`,
+    branch: 'الفرع', test: 'تجربة الصوت', out: 'خروج',
+    col: { new: 'جديد', preparing: 'يتجهز', ready: 'طالع للسيارة' }, doneToday: 'سلّمناها اليوم', none: 'ما فيه',
+    startT: 'جاهز تستقبل الطلبات؟', startP: 'اضغط الزر عشان يشتغل صوت التنبيه وتبقى الشاشة صاحية. بيطلع صوت تجربة.',
+    tips: ['ارفع صوت التابلت للأخير', 'خل الشاحن موصول', 'خل الصفحة مفتوحة طول الدوام'], go: 'ابدأ استقبال الطلبات',
+    outQ: 'تطلع من الحساب؟ الطلبات الجديدة ما بتوصل لهذا الجهاز لين تدخل مرة ثانية.',
+    blocked: 'المتصفح منع الصوت، اضغط الزر مرة ثانية', newOrder: 'طلب سيارة جديد',
+    noPerm: 'هذا الحساب ما له صلاحية على طلبات هذا الفرع', lost: 'انقطع الاتصال، الشاشة بتحاول ترجع بروحها',
+    pause: 'إيقاف استقبال الطلبات', resume: 'تشغيل استقبال الطلبات',
+    pauseQ: 'توقف استقبال طلبات السيارات؟ الزبون بيشوف رسالة إن الطلب متوقف.', cantChange: 'ما قدرت أغيّر، تأكد من الإنترنت',
+    plate: 'لوحة', now: 'الحين', ago: m => `قبل <span class="num">${m}</span> د`, pay: 'الدفع عند الاستلام',
+    cancel: 'إلغاء', cancelled: 'ملغي', delivered: 'تم التسليم', cancelQ: 'تلغي هذا الطلب؟', notSaved: 'ما انحفظ، تأكد من الإنترنت',
+    btn: { new: 'قبول وتجهيز', preparing: 'جاهز، طالع للسيارة', ready: 'تم التسليم' }, sep: '، '
+  },
+  en: {
+    title: 'Car orders', loading: 'Loading…', switchTo: 'عربي',
+    loginHint: 'Sign in with the username and password the manager created for this device.', user: 'Username', pass: 'Password',
+    enter: 'Sign in', entering: 'Signing in…', google: 'Manager sign-in with Google', signoutCur: 'Sign out of the current account',
+    tooMany: 'Too many attempts. Wait a few minutes and try again', noNet: 'No internet connection', wrong: 'Wrong username or password',
+    gFail: "Couldn't sign in, please try again",
+    noAccess: w => `The account “${w}” has no access to orders. The manager adds accounts from the admin panel, on the Branch details page.`,
+    branch: 'Branch', test: 'Test sound', out: 'Sign out',
+    col: { new: 'New', preparing: 'Preparing', ready: 'Out to the car' }, doneToday: 'Completed today', none: 'None',
+    startT: 'Ready to take orders?', startP: 'Tap the button to turn on the alert sound and keep the screen awake. A test sound will play.',
+    tips: ['Turn the tablet volume all the way up', 'Keep the charger plugged in', 'Keep this page open during the shift'], go: 'Start taking orders',
+    outQ: "Sign out? New orders won't reach this device until you sign in again.",
+    blocked: 'The browser blocked the sound. Tap the button again', newOrder: 'New car order',
+    noPerm: "This account has no access to this branch's orders", lost: 'Connection lost. The screen will reconnect by itself',
+    pause: 'Pause orders', resume: 'Resume orders',
+    pauseQ: 'Pause car orders? Customers will see that ordering is paused.', cantChange: "Couldn't change it. Check the internet",
+    plate: 'Plate', now: 'just now', ago: m => `<span class="num">${m}</span> min ago`, pay: 'Pay on delivery',
+    cancel: 'Cancel', cancelled: 'Cancelled', delivered: 'Delivered', cancelQ: 'Cancel this order?', notSaved: "Didn't save. Check the internet",
+    btn: { new: 'Accept & prepare', preparing: 'Ready, take to car', ready: 'Delivered' }, sep: ', '
+  }
 };
-let R = {}, bound = false;
+const NEXT = { new: 'preparing', preparing: 'ready', ready: 'done' };
+
+let R = {}, bound = false, LANG = 'ar';
+try { LANG = localStorage.getItem('qrmenu-orders-lang') === 'en' ? 'en' : 'ar'; } catch (e) { }
+const t = () => T[LANG];
 const stop = () => { R.unsub?.(); R.unsubStatus?.(); clearInterval(R.tick); R.unsub = R.unsubStatus = null; if (AL) { AL.loop = false; AL.pause(); } };
 const $ = s => R.app.querySelector(s);
+function setDoc() { document.documentElement.dir = LANG === 'en' ? 'ltr' : 'rtl'; document.documentElement.lang = LANG; }
+function switchLang() {
+  LANG = LANG === 'en' ? 'ar' : 'en';
+  try { localStorage.setItem('qrmenu-orders-lang', LANG); } catch (e) { }
+  setDoc();
+  if (R.b) { frame(); } else login(R.err || '');
+}
 
 export async function showOrders(app) {
   stop();
   if (!bound) { bound = true; addEventListener('hashchange', () => { if (location.hash !== '#orders') stop(); }); }
   R = { app, started: R.started || false, seen: new Set(), orders: [] };
-  document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar';
-  document.title = 'طلبات السيارات';
-  app.innerHTML = '<p class="boot">جاري التحميل…</p>';
+  setDoc();
+  document.title = t().title;
+  app.innerHTML = `<p class="boot">${t().loading}</p>`;
   const u = await currentUser();
   if (!u) return login();
   R.user = u;
@@ -27,7 +77,9 @@ export async function showOrders(app) {
   R.who = staffName(email) || email;
   const admin = !!u.emailVerified && (CONFIG.admins || []).map(e => e.toLowerCase()).includes(email);
   const db = await store();
-  const data = await db.load();
+  let data;
+  try { data = (await loadWithUpdates(db)).data; } catch (e) { data = await db.load(); }
+  R.dict = dictionary(data);
   // فروع الحساب: المدير يشوف الكل، وحساب الجهاز يشوف الفروع اللي أضافه لها المدير
   let mine = [];
   if (!admin) {
@@ -42,7 +94,7 @@ export async function showOrders(app) {
     } catch (e) { console.warn('staff', e); }
   }
   R.branches = (data.branches || []).filter(b => admin || mine.includes(b.id));
-  if (!R.branches.length) return login(`الحساب «${R.who}» ما له صلاحية على الطلبات. المدير يضيف الحسابات من لوحة التحكم، صفحة «بيانات الفروع».`);
+  if (!R.branches.length) return login('noAccess');
   let saved = null; try { saved = localStorage.getItem('qrmenu-orders-branch'); } catch (e) { }
   R.b = R.branches.find(b => b.id === saved) || R.branches[0];
   frame();
@@ -50,62 +102,68 @@ export async function showOrders(app) {
 
 function login(err = '') {
   applyTheme({});
+  R.err = err;
+  const x = t(), msg = err === 'noAccess' ? x.noAccess(R.who) : (err && x[err]) || err;
   R.app.innerHTML = `<div class="adm"><div class="login">
-    <h1>طلبات السيارات</h1>
-    <p class="muted">ادخل باسم المستخدم وكلمة السر اللي سواها المدير لهذا الجهاز.</p>
-    ${err ? `<p class="warn" id="lerr">${esc(err)}</p>` : '<p class="warn" id="lerr" hidden></p>'}
-    ${R.user ? '<button class="btn" id="gout">تسجيل خروج من الحساب الحالي</button>' : `
+    <div class="olang"><button class="btn sm" id="lng">${x.switchTo}</button></div>
+    <h1>${x.title}</h1>
+    <p class="muted">${x.loginHint}</p>
+    ${msg ? `<p class="warn" id="lerr">${esc(msg)}</p>` : '<p class="warn" id="lerr" hidden></p>'}
+    ${R.user ? `<button class="btn" id="gout">${x.signoutCur}</button>` : `
     <form class="form" id="lf">
-      <label class="fld"><span>اسم المستخدم</span><input name="u" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
-      <label class="fld"><span>كلمة السر</span><input name="p" type="password" dir="ltr" autocomplete="current-password" required></label>
-      <button class="btn pri" id="lgo">دخول</button>
+      <label class="fld"><span>${x.user}</span><input name="u" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label class="fld"><span>${x.pass}</span><input name="p" type="password" dir="ltr" autocomplete="current-password" required></label>
+      <button class="btn pri" id="lgo">${x.enter}</button>
     </form>
-    <button class="btn sm" id="gin">دخول المدير بحساب Google</button>`}
+    <button class="btn sm" id="gin">${x.google}</button>`}
   </div></div>`;
-  const fail = m => { const e = $('#lerr'); e.textContent = m; e.hidden = false; };
+  $('#lng').onclick = switchLang;
+  const fail = k => { R.err = k; const e = $('#lerr'); e.textContent = t()[k] || k; e.hidden = false; };
   const lf = $('#lf');
   if (lf) lf.onsubmit = async e => {
     e.preventDefault();
     const fd = new FormData(lf), b = $('#lgo');
-    b.disabled = true; b.textContent = 'جاري الدخول…';
+    b.disabled = true; b.textContent = t().entering;
     try { await staffSignIn(fd.get('u'), String(fd.get('p') || '')); showOrders(R.app); }
-    catch (x) {
-      b.disabled = false; b.textContent = 'دخول';
-      fail(/too-many-requests/.test(x.code || '') ? 'محاولات كثيرة، انتظر دقايق وجرب مرة ثانية' : /network/.test(x.code || '') ? 'ما فيه إنترنت، تأكد من الاتصال' : 'اسم المستخدم أو كلمة السر غلط');
+    catch (er) {
+      b.disabled = false; b.textContent = t().enter;
+      fail(/too-many-requests/.test(er.code || '') ? 'tooMany' : /network/.test(er.code || '') ? 'noNet' : 'wrong');
     }
   };
   const gin = $('#gin');
   if (gin) gin.onclick = async () => {
     try { const u = await googleSignIn(); if (u) showOrders(R.app); }
-    catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code || '')) fail('ما قدرت أسجل الدخول، جرب مرة ثانية'); }
+    catch (e) { if (!/popup-closed|cancelled-popup/.test(e.code || '')) fail('gFail'); }
   };
   const o = $('#gout'); if (o) o.onclick = async () => { const { A, auth } = await fbAuth(); await A.signOut(auth); R.user = null; login(); };
 }
 
 function frame() {
   applyTheme(R.b.theme);
+  const x = t();
+  document.title = x.title;
   R.app.innerHTML = `<div class="adm ord">
     <div class="atop"><div class="wrap">
-      <h1>طلبات السيارات · ${esc(tr(R.b.name, 'ar'))}</h1>
+      <h1>${x.title} · ${esc(tr(R.b.name, LANG))}</h1>
       <span class="muted" dir="ltr" style="font-size:14px">${esc(R.who || '')}</span>
-      ${R.branches.length > 1 ? `<select id="bsel" aria-label="الفرع">${R.branches.map(b => `<option value="${esc(b.id)}" ${b.id === R.b.id ? 'selected' : ''}>${esc(tr(b.name, 'ar'))}</option>`).join('')}</select>` : ''}
-      <button class="btn sm" id="tst">تجربة الصوت</button>
+      ${R.branches.length > 1 ? `<select id="bsel" aria-label="${x.branch}">${R.branches.map(b => `<option value="${esc(b.id)}" ${b.id === R.b.id ? 'selected' : ''}>${esc(tr(b.name, LANG))}</option>`).join('')}</select>` : ''}
+      <button class="btn sm" id="lng">${x.switchTo}</button>
+      <button class="btn sm" id="tst">${x.test}</button>
       <button class="btn sm" id="tgl">…</button>
-      <button class="btn sm" id="out">خروج</button>
+      <button class="btn sm" id="out">${x.out}</button>
     </div></div>
     <div class="wrap"><p class="warn" id="net" hidden></p></div>
     <main class="wrap ocols">
-      <section><h2>جديد <span class="num" id="n-new">0</span></h2><div id="c-new"></div></section>
-      <section><h2>يتجهز <span class="num" id="n-preparing">0</span></h2><div id="c-preparing"></div></section>
-      <section><h2>طالع للسيارة <span class="num" id="n-ready">0</span></h2><div id="c-ready"></div></section>
+      ${['new', 'preparing', 'ready'].map(s => `<section><h2>${x.col[s]} <span class="num" id="n-${s}">0</span></h2><div id="c-${s}"></div></section>`).join('')}
     </main>
-    <div class="wrap"><details class="odone"><summary>سلّمناها اليوم <span class="num" id="n-done">0</span></summary><div id="c-done"></div></details></div>
-    ${R.started ? '' : `<div class="ostart"><div><h2>جاهز تستقبل الطلبات؟</h2><p>اضغط الزر عشان يشتغل صوت التنبيه وتبقى الشاشة صاحية. بيطلع صوت تجربة.</p>
-      <ul><li>ارفع صوت التابلت للأخير</li><li>خل الشاحن موصول</li><li>خل الصفحة مفتوحة طول الدوام</li></ul>
-      <button class="btn pri" id="go">ابدأ استقبال الطلبات</button></div></div>`}
+    <div class="wrap"><details class="odone"><summary>${x.doneToday} <span class="num" id="n-done">0</span></summary><div id="c-done"></div></details></div>
+    ${R.started ? '' : `<div class="ostart"><div><h2>${x.startT}</h2><p>${x.startP}</p>
+      <ul>${x.tips.map(s => `<li>${s}</li>`).join('')}</ul>
+      <button class="btn pri" id="go">${x.go}</button></div></div>`}
   </div>`;
   const bs = $('#bsel'); if (bs) bs.onchange = () => { R.b = R.branches.find(b => b.id === bs.value); try { localStorage.setItem('qrmenu-orders-branch', R.b.id); } catch (e) { } frame(); };
-  $('#out').onclick = async () => { if (!confirm('تطلع من الحساب؟ الطلبات الجديدة ما بتوصل لهذا الجهاز لين تدخل مرة ثانية.')) return; stop(); const { A, auth } = await fbAuth(); await A.signOut(auth); R.user = null; showOrders(R.app); };
+  $('#lng').onclick = switchLang;
+  $('#out').onclick = async () => { if (!confirm(t().outQ)) return; stop(); const { A, auth } = await fbAuth(); await A.signOut(auth); R.user = null; R.b = null; showOrders(R.app); };
   const go = $('#go'); if (go) go.onclick = start;
   $('#tst').onclick = () => { if (!R.started) return start(); test(); };
   R.app.querySelector('.ocols').onclick = act;
@@ -133,7 +191,7 @@ function alarm() {
 }
 async function test() {
   const a = alarm(); a.loop = false; a.currentTime = 0;
-  try { await a.play(); } catch (e) { toast('المتصفح منع الصوت، اضغط الزر مرة ثانية'); }
+  try { await a.play(); } catch (e) { toast(t().blocked); }
 }
 function ring() {
   const a = alarm(), on = R.started && R.orders.some(o => o.status === 'new');
@@ -154,64 +212,121 @@ async function listen() {
     fresh.forEach(o => R.seen.add(o.id));
     if (!first && fresh.length) {
       try {
-        if ('Notification' in window && Notification.permission === 'granted') fresh.forEach(o => new Notification('طلب سيارة جديد #' + o.num, { body: carLine(o.car) + '\n' + (o.items || []).map(i => i.qty + '× ' + i.name).join('، '), tag: 'order-' + o.id, requireInteraction: true }));
+        if ('Notification' in window && Notification.permission === 'granted') fresh.forEach(o => new Notification(t().newOrder + ' #' + o.num, { body: carText(o.car) + '\n' + (o.items || []).map(i => i.qty + '× ' + item(i).name).join(t().sep), tag: 'order-' + o.id, requireInteraction: true }));
       } catch (e) { }
     }
     first = false;
     ring();
     draw();
-  }, e => { console.warn('orders', e); net(e.code === 'permission-denied' ? 'هذا الحساب ما له صلاحية على طلبات هذا الفرع' : 'انقطع الاتصال، الشاشة بتحاول ترجع بروحها'); });
+  }, e => { console.warn('orders', e); net(e.code === 'permission-denied' ? 'noPerm' : 'lost'); });
   R.unsubStatus = F.onSnapshot(F.doc(db, 'status', R.b.id), s => {
     R.open = !s.exists() || s.data().open !== false;
-    const b = $('#tgl'); if (!b) return;
-    b.textContent = R.open ? 'إيقاف استقبال الطلبات' : 'تشغيل استقبال الطلبات';
-    b.className = 'btn sm ' + (R.open ? 'danger' : 'pri');
-    b.onclick = async () => {
-      if (R.open && !confirm('توقف استقبال طلبات السيارات؟ الزبون بيشوف رسالة إن الطلب متوقف.')) return;
-      try { await F.setDoc(F.doc(db, 'status', R.b.id), { open: !R.open, at: F.serverTimestamp() }); }
-      catch (e) { toast('ما قدرت أغيّر، تأكد من الإنترنت'); }
-    };
+    paintToggle();
   }, () => { });
-  // يرن كل 6 ثواني لين يقبلون الطلبات الجديدة، ويحدّث الأوقات كل دقيقة، ويبدل اليوم بعد منتصف الليل
+  // يحدّث الأوقات كل دقيقة، ويبدل اليوم بعد منتصف الليل
   R.tick = setInterval(() => { if (riyadhDay() !== R.day) listen(); else draw(); }, 60000);
 }
+function paintToggle() {
+  const b = $('#tgl'); if (!b || R.open === undefined) return;
+  b.textContent = R.open ? t().pause : t().resume;
+  b.className = 'btn sm ' + (R.open ? 'danger' : 'pri');
+  b.onclick = async () => {
+    if (R.open && !confirm(t().pauseQ)) return;
+    try { const { F, db } = await fbFull(); await F.setDoc(F.doc(db, 'status', R.b.id), { open: !R.open, at: F.serverTimestamp() }); }
+    catch (e) { toast(t().cantChange); }
+  };
+}
 
-function net(msg) { const n = $('#net'); if (n) { n.hidden = !msg; n.textContent = msg; } }
+function net(k) { const n = $('#net'); if (n) { n.hidden = !k; n.textContent = k ? t()[k] : ''; } }
 
-const carLine = c => [c?.plate && 'لوحة ' + c.plate, c?.color, c?.model, c?.phone].filter(Boolean).join(' · ');
-const ago = o => { const ms = o.at?.toMillis ? Date.now() - o.at.toMillis() : 0; const m = Math.max(0, Math.round(ms / 60000)); return m < 1 ? 'الحين' : `قبل <span class="num">${m}</span> د`; };
+// ===== ترجمة الطلب للغة الشاشة =====
+const norm = s => String(s || '').normalize('NFKC').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim().toLowerCase();
+// أسماء الأصناف والأحجام والإضافات من المنيو نفسه، للطلبات اللي انحفظت بالعربي بس
+function dictionary(data) {
+  const d = new Map(), add = n => { if (n?.ar && n?.en) d.set(norm(n.ar), n.en); };
+  const C = data.catalog || {};
+  (C.items || []).forEach(i => { add(i.name); (i.sizes || []).forEach(s => add(s.name)); });
+  (C.groups || []).forEach(g => (g.options || []).forEach(o => add(o.name)));
+  return d;
+}
+const en = s => (s && R.dict?.get(norm(s))) || s;
+function item(i) {
+  if (LANG !== 'en') return { name: i.name, size: i.size, opts: i.opts || [] };
+  return { name: i.en || en(i.name), size: i.sizeEn || en(i.size), opts: i.optsEn && i.optsEn.length ? i.optsEn : (i.opts || []).map(en) };
+}
+// اللوحة: الحروف العربية على لوحات السعودية ومقابلها الإنجليزي الرسمي (المرور)
+const PLATE = { 'ا': 'A', 'أ': 'A', 'إ': 'A', 'آ': 'A', 'ب': 'B', 'ح': 'J', 'د': 'D', 'ر': 'R', 'س': 'S', 'ص': 'X', 'ط': 'T', 'ع': 'E', 'ق': 'G', 'ك': 'K', 'ل': 'L', 'م': 'Z', 'ن': 'N', 'ه': 'H', 'ة': 'H', 'و': 'U', 'ى': 'V', 'ي': 'V' };
+const digits = s => String(s || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
+// على اللوحة الحروف الإنجليزية مكتوبة بعكس ترتيب العربية (من اليسار لليمين)، والأرقام قبلها
+const plateEn = p => {
+  const s = digits(p).replace(/\u0640/g, ''), ar = [...s].filter(c => PLATE[c]);
+  if (!ar.length) return s.trim();
+  const nums = (s.match(/\d+/g) || []).join(''), rest = s.replace(/[\u0600-\u06FF\d\s]/g, '');
+  return [nums, ar.map(c => PLATE[c]).reverse().join(' '), rest].filter(Boolean).join(' ');
+};
+// ألوان وأنواع السيارات الشائعة: الكلمة اللي ما نعرفها تبقى بالعربي بين قوسين
+const WORDS = {
+  'ابيض': 'White', 'بيضاء': 'White', 'بيضا': 'White', 'اسود': 'Black', 'سوداء': 'Black', 'سودا': 'Black', 'رمادي': 'Gray', 'رصاصي': 'Gray', 'فضي': 'Silver',
+  'احمر': 'Red', 'حمراء': 'Red', 'حمرا': 'Red', 'ازرق': 'Blue', 'زرقاء': 'Blue', 'زرقا': 'Blue', 'كحلي': 'Navy', 'اخضر': 'Green', 'خضراء': 'Green', 'خضرا': 'Green',
+  'بني': 'Brown', 'بيج': 'Beige', 'ذهبي': 'Gold', 'عنابي': 'Maroon', 'خمري': 'Maroon', 'برتقالي': 'Orange', 'اصفر': 'Yellow', 'صفراء': 'Yellow', 'صفرا': 'Yellow',
+  'بنفسجي': 'Purple', 'شامبين': 'Champagne', 'شمباني': 'Champagne', 'لولوي': 'Pearl', 'لؤلؤي': 'Pearl', 'موديل': 'model', 'غامق': 'dark', 'فاتح': 'light',
+  'تويوتا': 'Toyota', 'لكزس': 'Lexus', 'كامري': 'Camry', 'كورولا': 'Corolla', 'يارس': 'Yaris', 'لاندكروزر': 'Land Cruiser', 'برادو': 'Prado',
+  'هايلكس': 'Hilux', 'هايلوكس': 'Hilux', 'فورتشنر': 'Fortuner', 'افالون': 'Avalon', 'هونداي': 'Hyundai', 'هيونداي': 'Hyundai', 'النترا': 'Elantra',
+  'سوناتا': 'Sonata', 'اكسنت': 'Accent', 'توسان': 'Tucson', 'سنتافي': 'Santa Fe', 'سانتافي': 'Santa Fe', 'كريتا': 'Creta', 'ازيرا': 'Azera', 'كيا': 'Kia', 'سيراتو': 'Cerato',
+  'سبورتاج': 'Sportage', 'سورينتو': 'Sorento', 'بيجاس': 'Pegas', 'كادينزا': 'Cadenza', 'نيسان': 'Nissan', 'باترول': 'Patrol', 'صني': 'Sunny', 'التيما': 'Altima',
+  'ماكسيما': 'Maxima', 'شيفروليه': 'Chevrolet', 'شفروليه': 'Chevrolet', 'شفر': 'Chevrolet', 'تاهو': 'Tahoe', 'سوبربان': 'Suburban', 'كابرس': 'Caprice', 'ماليبو': 'Malibu',
+  'جمس': 'GMC', 'يوكن': 'Yukon', 'سييرا': 'Sierra', 'فورد': 'Ford', 'اكسبلورر': 'Explorer', 'تورس': 'Taurus', 'اكسبدشن': 'Expedition', 'موستنج': 'Mustang', 'مازدا': 'Mazda',
+  'هوندا': 'Honda', 'اكورد': 'Accord', 'سيفيك': 'Civic', 'مرسيدس': 'Mercedes', 'اودي': 'Audi', 'جيب': 'Jeep', 'رانجلر': 'Wrangler', 'شيري': 'Chery', 'جيلي': 'Geely',
+  'هافال': 'Haval', 'شانجان': 'Changan', 'ميتسوبيشي': 'Mitsubishi', 'باجيرو': 'Pajero', 'سوزوكي': 'Suzuki', 'دودج': 'Dodge', 'رام': 'Ram', 'تشارجر': 'Charger',
+  'كرايسلر': 'Chrysler', 'كاديلاك': 'Cadillac', 'اسكاليد': 'Escalade', 'لينكولن': 'Lincoln', 'انفنيتي': 'Infiniti', 'بورش': 'Porsche', 'تسلا': 'Tesla', 'لوسد': 'Lucid',
+  'جينيسيس': 'Genesis', 'جنسس': 'Genesis', 'فولكس': 'Volkswagen', 'بيجو': 'Peugeot', 'رينو': 'Renault', 'سوبارو': 'Subaru', 'ايسوزو': 'Isuzu', 'جيتور': 'Jetour', 'تانك': 'Tank'
+};
+const PAIRS = [['بي ام دبليو', 'BMW'], ['جي ام سي', 'GMC'], ['لاند كروزر', 'Land Cruiser'], ['رنج روفر', 'Range Rover'], ['رينج روفر', 'Range Rover'], ['لاند روفر', 'Land Rover'], ['فولكس واجن', 'Volkswagen'], ['اكس تريل', 'X-Trail'], ['راف فور', 'RAV4'], ['بي ام', 'BMW'], ['ام جي', 'MG']];
+function words(s) {
+  if (!s || !/[\u0600-\u06FF]/.test(s)) return digits(s);
+  let out = ' ' + norm(digits(s)) + ' ';
+  for (const [k, v] of PAIRS) out = out.split(' ' + norm(k) + ' ').join(' ' + v + ' ');
+  out = out.trim().split(' ').map(w => WORDS[w] || WORDS[w.replace(/^ال(?=..)/, '')] || w).join(' ');
+  return /[\u0600-\u06FF]/.test(out) ? `${s}` : out;
+}
+const car = c => LANG !== 'en' ? { plate: c.plate, color: c.color, model: c.model, phone: c.phone }
+  : { plate: c.plate && plateEn(c.plate), color: c.color && words(c.color), model: c.model && words(c.model), phone: c.phone && digits(c.phone) };
+const carText = c0 => { const c = car(c0 || {}); return [c.plate && t().plate + ' ' + c.plate, c.color, c.model, c.phone].filter(Boolean).join(' · '); };
+
+const ago = o => { const ms = o.at?.toMillis ? Date.now() - o.at.toMillis() : 0; const m = Math.max(0, Math.round(ms / 60000)); return m < 1 ? t().now : t().ago(m); };
 
 function cardHTML(o) {
-  const s = ST[o.status], c = o.car || {};
+  const x = t(), next = NEXT[o.status], c = car(o.car || {});
   return `<article class="ocard ${esc(o.status)}">
     <header><b class="num">#${esc(o.num)}</b><small>${ago(o)}</small></header>
-    <div class="ocar">${c.plate ? `<span class="plate num">${esc(c.plate)}</span>` : ''}${[c.color, c.model].filter(Boolean).map(v => `<span>${esc(v)}</span>`).join('')}${c.phone ? `<a class="num" href="tel:${esc(c.phone)}">${icon('phone')}${esc(c.phone)}</a>` : ''}</div>
-    <ul>${(o.items || []).map(i => `<li><b class="num">${+i.qty}×</b> ${esc(i.name)}${i.size ? ` <small>(${esc(i.size)})</small>` : ''}${i.opts?.length ? `<small>${esc(i.opts.join('، '))}</small>` : ''}</li>`).join('')}</ul>
-    ${o.note ? `<p class="onote">${esc(o.note)}</p>` : ''}
-    <footer><span>${money(o.total, 'ar')} · الدفع عند الاستلام</span>
-      ${s ? `<div class="obtns">${o.status !== 'ready' ? `<button class="btn sm danger" data-id="${esc(o.id)}" data-st="cancelled">إلغاء</button>` : ''}<button class="btn pri" data-id="${esc(o.id)}" data-st="${s.next}">${s.btn}</button></div>` : `<small>${o.status === 'cancelled' ? 'ملغي' : 'تم التسليم'}</small>`}
+    <div class="ocar">${c.plate ? `<span class="plate num" dir="${LANG === 'en' ? 'ltr' : 'rtl'}">${esc(c.plate)}</span>` : ''}${[c.color, c.model].filter(Boolean).map(v => `<span dir="auto">${esc(v)}</span>`).join('')}${c.phone ? `<a class="num" dir="ltr" href="tel:${esc(c.phone)}">${icon('phone')}${esc(c.phone)}</a>` : ''}</div>
+    <ul>${(o.items || []).map(i0 => { const i = item(i0); return `<li><b class="num">${+i0.qty}×</b> ${esc(i.name)}${i.size ? ` <small>(${esc(i.size)})</small>` : ''}${i.opts.length ? `<small>${esc(i.opts.join(x.sep))}</small>` : ''}</li>`; }).join('')}</ul>
+    ${o.note ? `<p class="onote" dir="auto">${esc(o.note)}${LANG === 'en' && /[\u0600-\u06FF]/.test(o.note) ? ` <a class="otr" dir="ltr" target="_blank" rel="noopener" href="https://translate.google.com/?sl=ar&tl=en&op=translate&text=${encodeURIComponent(o.note)}">Translate</a>` : ''}</p>` : ''}
+    <footer><span>${money(o.total, LANG)} · ${x.pay}</span>
+      ${next ? `<div class="obtns">${o.status !== 'ready' ? `<button class="btn sm danger" data-id="${esc(o.id)}" data-st="cancelled">${x.cancel}</button>` : ''}<button class="btn pri" data-id="${esc(o.id)}" data-st="${next}">${x.btn[o.status]}</button></div>` : `<small>${o.status === 'cancelled' ? x.cancelled : x.delivered}</small>`}
     </footer></article>`;
 }
 
 function draw() {
+  if (!R.b) return;
   const by = st => R.orders.filter(o => st.includes(o.status)).sort((a, b) => (a.at?.toMillis?.() || 0) - (b.at?.toMillis?.() || 0));
   for (const st of ['new', 'preparing', 'ready']) {
     const list = by([st]), box = $('#c-' + st); if (!box) return;
     $('#n-' + st).textContent = list.length;
-    box.innerHTML = list.length ? list.map(cardHTML).join('') : '<p class="muted">ما فيه</p>';
+    box.innerHTML = list.length ? list.map(cardHTML).join('') : `<p class="muted">${t().none}</p>`;
   }
   const done = by(['done', 'cancelled']).reverse();
   $('#n-done').textContent = done.length;
   $('#c-done').innerHTML = done.map(cardHTML).join('');
-  document.title = (R.orders.some(o => o.status === 'new') ? '🔔 ' : '') + 'طلبات السيارات';
+  document.title = (R.orders.some(o => o.status === 'new') ? '🔔 ' : '') + t().title;
 }
 
 async function act(e) {
   const b = e.target.closest('[data-st]'); if (!b) return;
-  if (b.dataset.st === 'cancelled' && !confirm('تلغي هذا الطلب؟')) return;
+  if (b.dataset.st === 'cancelled' && !confirm(t().cancelQ)) return;
   b.disabled = true;
   try {
     const { F, db } = await fbFull();
     await F.updateDoc(F.doc(db, 'orders', b.dataset.id), { status: b.dataset.st, statusAt: F.serverTimestamp() });
-  } catch (x) { console.warn(x); toast('ما انحفظ، تأكد من الإنترنت'); b.disabled = false; }
+  } catch (x) { console.warn(x); toast(t().notSaved); b.disabled = false; }
 }

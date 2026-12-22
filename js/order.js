@@ -177,7 +177,7 @@ async function send(d) {
     if (O.paused) { refresh(); return; }
     const order = {
       branch: O.cafe.id, day: riyadhDay(), num: 100 + Math.floor(Math.random() * 900),
-      items: O.lines.map(l => ({ name: tr(l.name, 'ar'), size: l.size ? tr(l.size, 'ar') : '', opts: l.opts.map(o => tr(o, 'ar')), qty: l.qty, price: l.unit })),
+      items: O.lines.map(l => ({ id: l.id, name: tr(l.name, 'ar'), en: tr(l.name, 'en'), size: l.size ? tr(l.size, 'ar') : '', sizeEn: l.size ? tr(l.size, 'en') : '', opts: l.opts.map(o => tr(o, 'ar')), optsEn: l.opts.map(o => tr(o, 'en')), qty: l.qty, price: l.unit })),
       total: sum(), car, note: String(fd.get('note') || '').trim().slice(0, 300), status: 'new', at: F.serverTimestamp()
     };
     const ref = await F.addDoc(F.collection(db, 'orders'), order);
