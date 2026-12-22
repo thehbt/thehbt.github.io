@@ -9,7 +9,9 @@ const L = {
     title: 'البيجر', your: 'رقمك', getting: 'جاري أخذ رقمك…', lang: 'EN',
     wait: 'طلبك يتجهز', waitS: 'خل هذي الصفحة مفتوحة، وجوالك يرن أول ما يجهز طلبك',
     on: 'شغّل التنبيه', onS: 'اضغط هنا عشان يرن جوالك لما يجهز طلبك',
-    isOn: 'التنبيه شغّال', isOnS: 'تقدر تقفل الجوال، وبيرن لك أول ما يجهز طلبك. ارفع الصوت، ولا تشغّل مقاطع أو أغاني لين يجهز',
+    isOn: 'التنبيه شغّال', isOnS: 'تقدر تقفل الجوال، وبيرن لك أول ما يجهز طلبك',
+    tipsT: 'عشان توصلك الرنة:', tips: b => ['ارفع صوت الجوال', `خلّ ${b} مفتوح، ولا تقفله من الخلفية`, 'أجّل المقاطع والأغاني لين يجهز طلبك'],
+    browser: { safari: 'سفاري', chrome: 'كروم', other: 'المتصفح' },
     ready: 'طلبك جاهز', readyS: 'تفضل استلمه من الكاونتر', coming: 'جاي', thanks: 'ننتظرك عند الكاونتر',
     done: 'بالعافية', doneS: 'استلمت طلبك، نتمنى يعجبك', cancelled: 'انلغى هذا الرقم', cancelledS: 'لو فيه شي كلّم الكاشير',
     fresh: 'طلب جديد؟ خذ رقم', failed: 'ما قدرت آخذ لك رقم، تأكد من الإنترنت', retry: 'جرب مرة ثانية',
@@ -21,7 +23,9 @@ const L = {
     title: 'Pager', your: 'Your number', getting: 'Getting your number…', lang: 'ع',
     wait: 'Your order is being prepared', waitS: 'Keep this page open. Your phone will ring as soon as your order is ready',
     on: 'Turn on the alert', onS: 'Tap here so your phone rings when your order is ready',
-    isOn: 'Alert is on', isOnS: "You can lock your phone. It will ring as soon as your order is ready. Turn the volume up and don't play videos or music until then",
+    isOn: 'Alert is on', isOnS: 'You can lock your phone. It will ring as soon as your order is ready',
+    tipsT: 'So the ring reaches you:', tips: b => ['Turn your volume up', `Keep ${b} open, and please don't close it from the app switcher`, 'Hold off on videos and music until your order is ready'],
+    browser: { safari: 'Safari', chrome: 'Chrome', other: 'your browser' },
     ready: 'Your order is ready', readyS: 'Please pick it up at the counter', coming: 'On my way', thanks: 'See you at the counter',
     done: 'Enjoy', doneS: 'You picked up your order. Enjoy it', cancelled: 'This number was cancelled', cancelledS: 'Please ask the cashier if anything is wrong',
     fresh: 'New order? Get a number', failed: "Couldn't get you a number. Check your connection", retry: 'Try again',
@@ -53,6 +57,8 @@ let P = null;
 const DEBUG = new URLSearchParams(location.search).has('log'), LOG = [], T0 = Date.now();
 const dlog = m => { if (!DEBUG) return; LOG.unshift(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's  ' + m); LOG.length = Math.min(LOG.length, 80); const el = document.getElementById('pglog'); if (el) el.textContent = LOG.join('\n'); };
 const t = () => L[P.lang];
+// اسم المتصفح اللي فاتح فيه الزبون، عشان التنبيه يقول له «سفاري» أو «كروم» بالضبط
+const browserName = () => { const u = navigator.userAgent; return /CriOS|Chrome\//.test(u) && !/Edg/.test(u) ? t().browser.chrome : /iPhone|iPad|Macintosh/.test(u) && /Safari/.test(u) ? t().browser.safari : t().browser.other; };
 const KEY = () => 'qrmenu-pager-' + P.cafe.id;
 const RK = id => 'qrmenu-rated-' + id;
 const rec = () => { try { return JSON.parse(localStorage.getItem(KEY()) || 'null'); } catch (e) { return null; } };
@@ -290,7 +296,8 @@ function paint() {
       <small class="pglbl">${x.your}</small>
       <div class="led ${st === 'done' || st === 'cancelled' ? 'dim' : ''}" dir="ltr">${ledSVG(num)}</div>
       <h1>${head}</h1><p>${sub}</p>
-      ${st === 'wait' ? (P.armed ? `<div class="pgon">${icon('check')}<div><b>${x.isOn}</b><small>${x.isOnS}</small></div></div>`
+      ${st === 'wait' ? (P.armed ? `<div class="pgon">${icon('check')}<div><b>${x.isOn}</b><small>${x.isOnS}</small></div></div>
+        <div class="pgtips"><b>${x.tipsT}</b><ul>${x.tips(browserName()).map(s => `<li>${s}</li>`).join('')}</ul></div>`
         : `<button class="pgarm" id="arm"><span class="bell">🔔</span><span><b>${x.on}</b><small>${x.onS}</small></span></button>`) : ''}
       ${st === 'ready' && !P.ack ? `<button class="btn pgcome" id="come">${x.coming} 🏃</button>` : ''}
       ${st === 'done' ? rateHTML() : ''}
