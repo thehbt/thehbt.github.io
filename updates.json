@@ -1248,5 +1248,19 @@
     "carOrders": true
    }
   ]
+ },
+ {
+  "id": "2026-12-22-review",
+  "title": "رابط التقييم في قوقل ماب للفرعين",
+  "branches": [
+   {
+    "id": "mixice",
+    "reviewUrl": "https://search.google.com/local/writereview?placeid=ChIJ25EAiM0PNT4RcTAOIoI_9Og"
+   },
+   {
+    "id": "thehbt",
+    "reviewUrl": "https://search.google.com/local/writereview?placeid=ChIJRfcmXwDnST4Rn41THaLUQxo"
+   }
+  ]
  }
 ]

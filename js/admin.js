@@ -358,7 +358,8 @@ function branchTab() {
       <label class="fld"><span>رقم الاتصال</span><input name="phone" dir="ltr" inputmode="tel" value="${esc(ct.phone)}"></label>
       <label class="fld"><span>رقم الواتساب</span><input name="whatsapp" dir="ltr" inputmode="tel" value="${esc(ct.whatsapp)}"></label>
       <label class="fld"><span>حساب إنستقرام</span><input name="instagram" dir="ltr" value="${esc(ct.instagram)}"></label>
-      <label class="fld"><span>رابط الموقع في قوقل ماب</span><input name="maps" dir="ltr" value="${esc(ct.maps)}"></label></div></div>
+      <label class="fld"><span>رابط الموقع في قوقل ماب</span><input name="maps" dir="ltr" value="${esc(ct.maps)}"></label>
+      <label class="fld"><span>رابط التقييم في قوقل ماب (يفتح للزبون بعد تسليم طلب السيارة)</span><input name="reviewUrl" dir="ltr" value="${esc(c.reviewUrl || '')}" placeholder="https://search.google.com/local/writereview?placeid=…"></label></div></div>
     <div class="box"><h3>أوقات العمل</h3><div class="f2">
       <label class="fld"><span>الأيام</span><input name="days" value="${esc(c.hours?.[0]?.days?.ar || 'يومياً')}"></label>
       <label class="fld"><span>يفتح</span><input type="time" name="open" value="${esc(c.hours?.[0]?.open || '')}"></label>
@@ -402,7 +403,7 @@ function branchTab() {
     Object.assign(c, { slug, logoText: g('logoText'), active: fd.has('active'),
       name: { ar: g('name_ar'), en: g('name_en') }, city: { ar: g('city_ar'), en: g('city_en') },
       theme: { ...t, brand: g('brand'), accent: g('accent'), bg: g('bg'), ink: g('ink') },
-      contact: { phone: g('phone'), whatsapp: g('whatsapp'), instagram: g('instagram').replace(/^@/, ''), maps: g('maps') },
+      contact: { phone: g('phone'), whatsapp: g('whatsapp'), instagram: g('instagram').replace(/^@/, ''), maps: g('maps') }, reviewUrl: g('reviewUrl'),
       hours: [{ days: { ar: g('days'), en: c.hours?.[0]?.days?.en || 'Daily' }, open: g('open'), close: g('close') }],
       delivery: [...$('#dlist').children].map((_, i) => ({ name: g('dn' + i), url: g('du' + i) })).filter(d => d.name), carOrders: fd.has('carOrders') });
     persist('انحفظت بيانات الفرع'); frame();

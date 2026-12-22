@@ -292,3 +292,11 @@ body:has(dialog[open]) .toast{bottom:96px}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .login .olang{display:flex;justify-content:flex-end;margin-bottom:-6px}
 .onote .otr{display:inline-block;margin-inline-start:8px;font-size:13px;font-weight:600;color:var(--brand-t)}
+.ostat .rate{width:100%;max-width:420px;margin-top:6px;padding:14px;border-radius:16px;background:color-mix(in srgb,#f5b301 12%,var(--card));border:1px solid color-mix(in srgb,#f5b301 40%,transparent);display:grid;gap:6px;justify-items:center}
+.ostat .rate b{font-size:17px}
+.ostat .rate p{margin:0;font-size:14px;color:var(--muted)}
+.stars{display:flex;gap:6px;justify-content:center}
+.stars .star{display:grid;place-items:center;width:48px;height:48px;border-radius:12px}
+.stars .star svg{width:38px;height:38px;fill:none;stroke:#e0a100;stroke-width:1.6;stroke-linejoin:round;transition:transform .15s}
+.stars .star.on svg{fill:#f5b301;stroke:#f5b301}
+.stars .star:active svg{transform:scale(1.2)}

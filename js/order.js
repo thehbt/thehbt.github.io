@@ -13,6 +13,7 @@ const L = {
     track: 'تابع طلبك', no: 'رقم طلبك', again: 'طلب جديد', close: 'إغلاق', remove: 'حذف', pick: 'اختر', more: 'رجوع للمنيو',
     st: { new: 'وصل طلبك للمقهى', preparing: 'طلبك يتجهز', ready: 'طلبك جاهز وطالع لسيارتك', done: 'تم التسليم، بالعافية', cancelled: 'انلغى الطلب، كلّم الكاشير' },
     steps: ['وصل', 'يتجهز', 'طالع لك', 'تم'], keep: 'خل الصفحة مفتوحة، والحالة تتحدث بروحها',
+    rateT: 'وش رايك بطلبك؟', rateS: 'اضغط على النجوم وقيّمنا في قوقل ماب، رأيك يهمنا', rateBtn: 'قيّم طلبك', rated: 'شكراً لك! كمّل تقييمك في قوقل ماب', star: n => `${n} من 5`,
     pausedT: 'الطلب من السيارة متوقف مؤقتاً', pausedS: 'تقدر تطلب من الكاشير، أو ارجع بعد شوي', closedT: 'المقهى مقفل الحين', closedS: 'الطلب من السيارة يرجع مع فتح المقهى', stopped: 'الطلب متوقف'
   },
   en: {
@@ -25,6 +26,7 @@ const L = {
     track: 'Track your order', no: 'Your order number', again: 'New order', close: 'Close', remove: 'Remove', pick: 'Choose', more: 'Back to menu',
     st: { new: 'The café got your order', preparing: 'Your order is being prepared', ready: 'Your order is ready and on its way', done: 'Delivered, enjoy', cancelled: 'Order cancelled, please ask the cashier' },
     steps: ['Received', 'Preparing', 'On its way', 'Done'], keep: 'Keep this page open, the status updates by itself',
+    rateT: 'How was your order?', rateS: 'Tap the stars to rate us on Google Maps. Your feedback matters', rateBtn: 'Rate your order', rated: 'Thank you! Finish your review on Google Maps', star: n => `${n} of 5`,
     pausedT: 'Car orders are paused', pausedS: 'Please order at the counter, or check back shortly', closedT: 'We are closed now', closedS: 'Car orders open again when we open', stopped: 'Orders paused'
   }
 };
@@ -85,9 +87,10 @@ export function carBanner() {
   if (!O) return '';
   const x = t(), o = lastOrder(), why = blocked();
   const live = o && Date.now() - o.at < 3 * 3600e3 && !['done', 'cancelled'].includes(o.status);
+  const rate = o && O.cafe.reviewUrl && o.status === 'done' && Date.now() - o.at < 6 * 3600e3 && !isRated(o.id);
   const head = why === 'paused' ? [x.pausedT, x.pausedS] : why === 'closed' ? [x.closedT, x.closedS] : [x.title, x.sub];
   return `<section class="carban wrap${why ? ' off' : ''}"><div>${icon(why ? 'clock' : 'bag')}<div><b>${head[0]}</b><p>${head[1]}</p></div></div>
-    ${live ? `<button class="btn sm pri" id="trackbtn">${x.track} <span class="num">#${esc(o.num)}</span></button>` : ''}</section>`;
+    ${live ? `<button class="btn sm pri" id="trackbtn">${x.track} <span class="num">#${esc(o.num)}</span></button>` : rate ? `<button class="btn sm pri" id="trackbtn">★ ${x.rateBtn}</button>` : ''}</section>`;
 }
 export function bindBanner(root) { const b = root.querySelector('#trackbtn'); if (b) b.onclick = () => openStatus(lastOrder()); }
 
@@ -194,6 +197,32 @@ async function send(d) {
 
 // صفحة متابعة الطلب: تتحدث كل 8 ثواني وهي مفتوحة
 let timer = null;
+// التقييم بعد التسليم: أي نجمة تودّي لصفحة التقييم في قوقل ماب للفرع نفسه
+const RK = id => 'qrmenu-rated-' + id;
+const isRated = id => { try { return !!localStorage.getItem(RK(id)); } catch (e) { return false; } };
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.49 1.09 6.33L12 17.31l-5.69 2.99 1.09-6.33-4.6-4.49 6.36-.92z"/></svg>';
+function rateHTML(r) {
+  const x = t(), url = O.cafe.reviewUrl;
+  if (!url || r.status !== 'done') return '';
+  const done = isRated(r.id);
+  return `<div class="rate${done ? ' done' : ''}"><b>${done ? x.rated : x.rateT}</b>${done ? '' : `<p>${x.rateS}</p>`}
+    <div class="stars">${[1, 2, 3, 4, 5].map(n => `<a class="star" href="${esc(url)}" target="_blank" rel="noopener" data-n="${n}" aria-label="${x.star(n)}">${STAR}</a>`).join('')}</div></div>`;
+}
+function bindRate(d, r) {
+  const box = d.querySelector('.stars'); if (!box) return;
+  const all = [...box.querySelectorAll('.star')];
+  const fill = n => all.forEach(a => a.classList.toggle('on', +a.dataset.n <= n));
+  all.forEach(a => {
+    a.onmouseenter = () => fill(+a.dataset.n);
+    a.onclick = () => {
+      fill(+a.dataset.n);
+      try { localStorage.setItem(RK(r.id), a.dataset.n); } catch (e) { }
+      setTimeout(() => { const b = d.querySelector('.rate'); if (b) { b.classList.add('done'); b.querySelector('b').textContent = t().rated; b.querySelector('p')?.remove(); } const ban = document.querySelector('.carban'); if (ban) { ban.outerHTML = carBanner(); bindBanner(document); } }, 300);
+    };
+  });
+  box.onmouseleave = () => fill(isRated(r.id) ? 5 : 0);
+  if (isRated(r.id)) fill(5);
+}
 export function openStatus(rec) {
   if (!O || !rec) return;
   const x = t(), d = sheet();
@@ -205,10 +234,12 @@ export function openStatus(rec) {
       <h2>${x.st[r.status] || x.st.new}</h2>
       ${r.status === 'cancelled' ? '' : `<ol class="steps">${x.steps.map((s, k) => `<li class="${k <= i ? 'on' : ''}">${s}</li>`).join('')}</ol>`}
       ${['done', 'cancelled'].includes(r.status) ? '' : `<p class="note">${x.keep}</p>`}
+      ${rateHTML(r)}
     </div></div>
     <div class="total"><button class="btn" id="more">${x.more}</button></div>`;
     d.querySelector('#close').onclick = () => d.close();
     d.querySelector('#more').onclick = () => d.close();
+    bindRate(d, r);
   };
   draw(rec);
   d.onclick = e => { if (e.target === d) d.close(); };
