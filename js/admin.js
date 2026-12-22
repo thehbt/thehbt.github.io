@@ -372,6 +372,11 @@ function branchTab() {
       <p class="muted" style="margin:0;font-size:14px">حسابك يقدر يفتح الطلبات دايماً. أجهزة الكاشير تدخل بحسابات خاصة فيها، تضيفها تحت.</p>
       <p style="margin:0" class="num" dir="ltr">${esc(siteBase())}#orders</p>
       <div class="checks"><a class="btn sm" href="#orders" target="_blank" rel="noopener">${icon('eye')}فتح شاشة الطلبات</a><a class="btn sm" href="#${esc(c.slug)}/car" target="_blank" rel="noopener">${icon('eye')}تجربة كود الباب</a></div></div>
+    <div class="box"><h3>البيجر الرقمي</h3>
+      <label class="tg"><input type="checkbox" name="pager" ${c.pager ? 'checked' : ''}>شغّال: الزبون يصوّر كود البيجر عند الكاشير ويطلع له رقم، وجواله يرن لما يجهز طلبه</label>
+      <p class="muted" style="margin:0;font-size:14px">الأرقام من 001 إلى 100 وترجع تبدأ من جديد. تطلع في شاشة الطلبات، تبويب «البيجر»، والكاشير يكتب الرقم على الفاتورة. زر التجربة ياخذ رقم حقيقي، ألغه من الشاشة بعدها.</p>
+      <p style="margin:0" class="num" dir="ltr">${esc(siteBase())}p/${esc(c.slug)}/</p>
+      <div class="checks"><a class="btn sm" href="#${esc(c.slug)}/pager" target="_blank" rel="noopener">${icon('eye')}تجربة البيجر</a></div></div>
     <p><button class="btn pri">حفظ بيانات ${esc(tr(c.name, 'ar'))}</button></p>
   </form>
   ${A.db.mode === 'firebase' ? `<form class="form box" id="sf" style="margin-top:14px" autocomplete="off">
@@ -405,7 +410,7 @@ function branchTab() {
       theme: { ...t, brand: g('brand'), accent: g('accent'), bg: g('bg'), ink: g('ink') },
       contact: { phone: g('phone'), whatsapp: g('whatsapp'), instagram: g('instagram').replace(/^@/, ''), maps: g('maps') }, reviewUrl: g('reviewUrl'),
       hours: [{ days: { ar: g('days'), en: c.hours?.[0]?.days?.en || 'Daily' }, open: g('open'), close: g('close') }],
-      delivery: [...$('#dlist').children].map((_, i) => ({ name: g('dn' + i), url: g('du' + i) })).filter(d => d.name), carOrders: fd.has('carOrders') });
+      delivery: [...$('#dlist').children].map((_, i) => ({ name: g('dn' + i), url: g('du' + i) })).filter(d => d.name), carOrders: fd.has('carOrders'), pager: fd.has('pager') });
     persist('انحفظت بيانات الفرع'); frame();
   };
 }
@@ -469,17 +474,18 @@ function qrSvg(text) {
   return q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
 }
 function qr() {
-  const c = branch(), P = $('#panel'), car = A.qrKind === 'car';
-  const url = siteBase() + '#' + c.slug + (car ? '/car' : '');
+  const c = branch(), P = $('#panel'), car = A.qrKind === 'car', pg = A.qrKind === 'pager';
+  const url = pg ? siteBase() + 'p/' + c.slug + '/' : siteBase() + '#' + c.slug + (car ? '/car' : '');
   applyTheme(c.theme);
-  P.innerHTML = `<h2>رمز QR</h2><p class="lead">كود الكاشير يفتح المنيو بس. كود الباب يفتح المنيو ومعه الطلب من السيارة.</p>${branchPicker()}
-  <div class="seg" style="margin-top:10px"><button class="btn sm ${car ? '' : 'pri'}" data-k="menu">كود الكاشير (المنيو)</button><button class="btn sm ${car ? 'pri' : ''}" data-k="car">كود الباب (اطلب وأنت بسيارتك)</button></div>
+  P.innerHTML = `<h2>رمز QR</h2><p class="lead">كود الكاشير يفتح المنيو بس. كود الباب يفتح المنيو ومعه الطلب من السيارة. كود البيجر يعطي الزبون رقم ويرن جواله لما يجهز طلبه.</p>${branchPicker()}
+  <div class="seg" style="margin-top:10px"><button class="btn sm ${car || pg ? '' : 'pri'}" data-k="menu">كود الكاشير (المنيو)</button><button class="btn sm ${car ? 'pri' : ''}" data-k="car">كود الباب (اطلب وأنت بسيارتك)</button><button class="btn sm ${pg ? 'pri' : ''}" data-k="pager">كود البيجر</button></div>
   ${car && !c.carOrders ? '<p class="warn" style="margin-top:10px">الطلب من السيارة مطفي في هذا الفرع. شغّله من «بيانات الفروع»، وإلا الكود يفتح المنيو بدون طلب.</p>' : ''}
+  ${pg && !c.pager ? '<p class="warn" style="margin-top:10px">البيجر مطفي في هذا الفرع. شغّله من «بيانات الفروع»، وإلا الزبون يشوف إن البيجر مو شغّال.</p>' : ''}
   <div class="box" style="margin:14px 0 16px"><label class="fld"><span>رابط الموقع</span><input id="base" dir="ltr" value="${esc(siteBase())}"></label>
     <p class="muted" style="margin:0;font-size:14px">هذا الرابط اللي داخل الرمز. لو غيرته، الرموز المطبوعة ما تفتح المنيو.</p>
     <p style="margin:0" dir="ltr" class="num">${esc(url)}</p></div>
   <div class="qrbox">
-    <div class="stand" id="stand"><div class="mark">${esc(c.logoText || tr(c.name, 'en'))}</div><div class="q">${qrSvg(url)}</div><div>${car ? '<b>اطلب وأنت بسيارتك</b><br><small>امسح الكود، ونجيب طلبك لسيارتك · Order from your car</small>' : '<b>امسح الكود وتصفح المنيو</b><br><small>Scan to view our menu</small>'}</div><small>${esc(tr(c.name, 'ar'))} · ${esc(tr(c.city, 'ar'))}</small></div>
+    <div class="stand" id="stand"><div class="mark">${esc(c.logoText || tr(c.name, 'en'))}</div><div class="q">${qrSvg(url)}</div><div>${pg ? '<b>صوّر الكود وجوالك يرن لما يجهز طلبك</b><br><small>Scan, and your phone rings when your order is ready</small>' : car ? '<b>اطلب وأنت بسيارتك</b><br><small>امسح الكود، ونجيب طلبك لسيارتك · Order from your car</small>' : '<b>امسح الكود وتصفح المنيو</b><br><small>Scan to view our menu</small>'}</div><small>${esc(tr(c.name, 'ar'))} · ${esc(tr(c.city, 'ar'))}</small></div>
     <div class="box" id="dlbox"><h3>التحميل والطباعة</h3>
       <button class="btn" id="cp">${icon('copy')}نسخ الرابط</button>
       <button class="btn" id="png">${icon('qr')}تحميل الرمز PNG</button>
@@ -491,7 +497,7 @@ function qr() {
   $('#base').onchange = e => { A.data.settings = { ...(A.data.settings || {}), siteUrl: e.target.value.trim() }; persist('انحفظ الرابط'); qr(); };
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('انتسخ الرابط'); } catch (e) { toast(url); } };
   const dl = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; document.body.append(a); a.click(); a.remove(); };
-  $('#svg').onclick = () => { const s = $('#stand .q svg')?.outerHTML; if (s) dl(URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })), `qr-${c.slug}${car ? '-car' : ''}.svg`); };
+  $('#svg').onclick = () => { const s = $('#stand .q svg')?.outerHTML; if (s) dl(URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })), `qr-${c.slug}${car ? '-car' : pg ? '-pager' : ''}.svg`); };
   $('#png').onclick = () => {
     if (typeof qrcode === 'undefined') return;
     const q = qrcode(0, 'M'); q.addData(url); q.make();
@@ -499,15 +505,15 @@ function qr() {
     cv.width = cv.height = n * cell + pad * 2;
     const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000';
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(pad + k * cell, pad + r * cell, cell, cell);
-    dl(cv.toDataURL('image/png'), `qr-${c.slug}${car ? '-car' : ''}.png`);
+    dl(cv.toDataURL('image/png'), `qr-${c.slug}${car ? '-car' : pg ? '-pager' : ''}.png`);
   };
   $('#pr').onclick = () => { try { window.print(); } catch (e) { toast('الطباعة تشتغل في الموقع الحقيقي'); } };
   // تصميم الفرع الجاهز A4 (ملف PDF في مجلد qr) يطلع زر له لو موجود
-  const a4 = car ? `qr/${c.slug}-car-a3.pdf` : `qr/${c.slug}-a4.pdf`;
+  const a4 = car ? `qr/${c.slug}-car-a3.pdf` : pg ? `qr/${c.slug}-pager-a5.pdf` : `qr/${c.slug}-a4.pdf`;
   fetch(a4, { method: 'HEAD', cache: 'no-store' }).then(r => {
     if (!r.ok || !$('#dlbox') || branch() !== c) return;
     $('#pr').classList.remove('pri');
-    $('#dlbox h3').insertAdjacentHTML('afterend', `<a class="btn pri" href="${a4}" target="_blank" rel="noopener">${icon('qr')}تصميم ${car ? 'A3' : 'A4'} للطباعة</a>`);
+    $('#dlbox h3').insertAdjacentHTML('afterend', `<a class="btn pri" href="${a4}" target="_blank" rel="noopener">${icon('qr')}تصميم ${car ? 'A3' : pg ? 'A5' : 'A4'} للطباعة</a>`);
   }).catch(() => {});
 }
 

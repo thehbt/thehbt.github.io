@@ -1262,5 +1262,19 @@
     "reviewUrl": "https://search.google.com/local/writereview?placeid=ChIJRfcmXwDnST4Rn41THaLUQxo"
    }
   ]
+ },
+ {
+  "id": "2026-12-22-pager",
+  "title": "تشغيل البيجر الرقمي في الفرعين",
+  "branches": [
+   {
+    "id": "mixice",
+    "pager": true
+   },
+   {
+    "id": "thehbt",
+    "pager": true
+   }
+  ]
  }
 ]

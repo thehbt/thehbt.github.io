@@ -1,0 +1,234 @@
+// البيجر الرقمي (/p/<الفرع>): الزبون يصوّر الكود عند الكاشير، ياخذ رقم من 001 إلى 100، وجواله يرن أول ما يجهز طلبه
+// الرقم ينحفظ في الجوال: لو صوّر الكود مرة ثانية وطلبه ما خلص، يطلع له نفس الرقم
+import { esc, tr, icon, applyTheme } from './util.js';
+import { fbLite, fbFull, riyadhDay } from './fb.js';
+
+const L = {
+  ar: {
+    title: 'البيجر', your: 'رقمك', getting: 'جاري أخذ رقمك…', lang: 'EN',
+    wait: 'طلبك يتجهز', waitS: 'خل هذي الصفحة مفتوحة، وجوالك يرن أول ما يجهز طلبك',
+    on: 'شغّل التنبيه', onS: 'اضغط هنا عشان يرن جوالك لما يجهز طلبك',
+    isOn: 'التنبيه شغّال', isOnS: 'ارفع صوت الجوال، وخل الشاشة على هذي الصفحة',
+    ready: 'طلبك جاهز', readyS: 'تفضل استلمه من الكاونتر', coming: 'جاي', thanks: 'ننتظرك عند الكاونتر',
+    done: 'بالعافية', doneS: 'استلمت طلبك، نتمنى يعجبك', cancelled: 'انلغى هذا الرقم', cancelledS: 'لو فيه شي كلّم الكاشير',
+    fresh: 'طلب جديد؟ خذ رقم', failed: 'ما قدرت آخذ لك رقم، تأكد من الإنترنت', retry: 'جرب مرة ثانية',
+    off: 'البيجر مو شغّال في هذا الفرع الحين', offS: 'الكاشير بينادي على طلبك', menu: 'المنيو', map: 'الخريطة',
+    lost: 'انقطع الاتصال، الصفحة بتحاول ترجع بروحها',
+    rateT: 'وش رايك بطلبك؟', rateS: 'اضغط على النجوم وقيّمنا في قوقل ماب، رأيك يهمنا', rated: 'شكراً لك! كمّل تقييمك في قوقل ماب', star: n => `${n} من 5`
+  },
+  en: {
+    title: 'Pager', your: 'Your number', getting: 'Getting your number…', lang: 'ع',
+    wait: 'Your order is being prepared', waitS: 'Keep this page open. Your phone will ring as soon as your order is ready',
+    on: 'Turn on the alert', onS: 'Tap here so your phone rings when your order is ready',
+    isOn: 'Alert is on', isOnS: 'Turn your volume up and keep the screen on this page',
+    ready: 'Your order is ready', readyS: 'Please pick it up at the counter', coming: 'On my way', thanks: 'See you at the counter',
+    done: 'Enjoy', doneS: 'You picked up your order. Enjoy it', cancelled: 'This number was cancelled', cancelledS: 'Please ask the cashier if anything is wrong',
+    fresh: 'New order? Get a number', failed: "Couldn't get you a number. Check your connection", retry: 'Try again',
+    off: 'The pager is not running at this branch right now', offS: 'The cashier will call your order', menu: 'Menu', map: 'Map',
+    lost: 'Connection lost. The page will reconnect by itself',
+    rateT: 'How was your order?', rateS: 'Tap the stars to rate us on Google Maps. Your feedback matters', rated: 'Thank you! Finish your review on Google Maps', star: n => `${n} of 5`
+  }
+};
+
+// أرقام البيجر بخط النقاط (5×7) مثل الشاشات القديمة
+const GLYPH = {
+  0: ['01110', '10001', '10011', '10101', '11001', '10001', '01110'], 1: ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  2: ['01110', '10001', '00001', '00010', '00100', '01000', '11111'], 3: ['11111', '00010', '00100', '00010', '00001', '10001', '01110'],
+  4: ['00010', '00110', '01010', '10010', '11111', '00010', '00010'], 5: ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+  6: ['00110', '01000', '10000', '11110', '10001', '10001', '01110'], 7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  8: ['01110', '10001', '10001', '01110', '10001', '10001', '01110'], 9: ['01110', '10001', '10001', '01111', '00001', '00010', '01100']
+};
+export const pad3 = n => String(n).padStart(3, '0');
+export function ledSVG(n) {
+  const s = pad3(n), W = 3 * 5 + 2 + 2, H = 7 + 2;
+  const lit = new Set();
+  [...s].forEach((d, k) => GLYPH[d].forEach((row, y) => [...row].forEach((b, x) => { if (b === '1') lit.add((1 + k * 6 + x) + ',' + (1 + y)); })));
+  let dots = '';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) dots += `<circle cx="${x + .5}" cy="${y + .5}" r=".36"${lit.has(x + ',' + y) ? ' class="on"' : ''}/>`;
+  return `<svg class="ledsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${s}">${dots}</svg>`;
+}
+
+let P = null;
+const t = () => L[P.lang];
+const KEY = () => 'qrmenu-pager-' + P.cafe.id;
+const RK = id => 'qrmenu-rated-' + id;
+const rec = () => { try { return JSON.parse(localStorage.getItem(KEY()) || 'null'); } catch (e) { return null; } };
+const keep = r => { try { localStorage.setItem(KEY(), JSON.stringify(r)); } catch (e) { } };
+
+export function pagerStop() {
+  if (!P) return;
+  P.unsub?.(); P.unsub = null; P.gone = true;
+  hush();
+  document.getElementById('pgpill')?.remove();
+  document.body.classList.remove('pgready');
+  try { P.lock?.release(); } catch (e) { }
+  P = null;
+}
+
+// لو فتح المنيو وهو ينتظر، الرقم يبقى شغّال ويطلع له شريط صغير فوق المنيو، ويرن عادي
+export const pagerCafe = () => P?.cafe?.id || null;
+export function pagerPill() { if (P) paint(); }
+const onPage = () => /\/pager$/.test(decodeURIComponent(location.hash).toLowerCase());
+
+export async function showPager(app, cafe) {
+  if (P && P.cafe.id === cafe.id && P.cur) { P.app = app; return paint(); }
+  pagerStop();
+  let lang = 'ar'; try { lang = localStorage.getItem('qrmenu-lang') || 'ar'; } catch (e) { }
+  P = { app, cafe, lang: lang === 'en' ? 'en' : 'ar', st: null, armed: false };
+  applyTheme(cafe.theme);
+  if (!cafe.pager) return paint();
+  const r = rec();
+  // نفس الرقم لو الطلب ما خلص، أو خلص قبل شوي (عشان التقييم)
+  if (r && r.id && Date.now() - r.at < 8 * 3600e3) { P.cur = r; return follow(); }
+  take();
+}
+
+async function take() {
+  P.cur = null; P.st = 'getting'; P.err = ''; paint();
+  try {
+    const { F, db } = await fbLite();
+    const seq = F.doc(db, 'pagerSeq', P.cafe.id), ref = F.doc(F.collection(db, 'pagers'));
+    const n = await F.runTransaction(db, async tx => {
+      const s = await tx.get(seq);
+      const n = s.exists() ? (s.data().n % 100) + 1 : 1;
+      tx.set(ref, { branch: P.cafe.id, day: riyadhDay(), num: n, status: 'wait', at: F.serverTimestamp() });
+      tx.set(seq, { n, last: ref.id, at: F.serverTimestamp() });
+      return n;
+    });
+    if (!P || P.gone) return;
+    P.cur = { id: ref.id, num: n, at: Date.now() };
+    keep(P.cur);
+    follow();
+  } catch (e) {
+    console.warn('pager', e);
+    if (!P) return;
+    P.st = 'failed'; paint();
+  }
+}
+
+async function follow() {
+  P.st = P.st === 'getting' ? 'wait' : (P.st || 'wait');
+  paint();
+  const { F, db } = await fbFull();
+  if (!P || P.gone) return;
+  P.unsub?.();
+  let first = true;
+  P.unsub = F.onSnapshot(F.doc(db, 'pagers', P.cur.id), s => {
+    if (!P) return;
+    P.err = '';
+    if (!s.exists()) { P.st = 'cancelled'; return paint(); }
+    const d = s.data(), was = P.st, rings = d.rings || 0;
+    // رقم قديم ما انقفل (الكاشير نسى يضغط استلم): رقم جديد
+    if (first && ['wait', 'ready'].includes(d.status) && Date.now() - (d.at?.toMillis?.() || Date.now()) > 3 * 3600e3) { P.unsub?.(); return take(); }
+    first = false;
+    // الرقم خلص من زمان: الزبون جاي بطلب جديد
+    if (['done', 'cancelled'].includes(d.status) && was !== d.status && (Date.now() - (d.statusAt?.toMillis?.() || 0)) > 15 * 60e3) { P.unsub?.(); return take(); }
+    P.st = d.status; P.num = d.num;
+    if (d.status === 'ready' && (was !== 'ready' || rings > (P.rings || 0))) { P.ack = false; ring(); }
+    if (d.status !== 'ready') hush();
+    P.rings = rings;
+    paint();
+  }, e => { console.warn('pager', e); if (P) { P.err = 'lost'; paint(); } });
+}
+
+// ===== الصوت والشاشة الصاحية: تحتاج ضغطة من الزبون أول مرة =====
+let AU = null;
+const audio = () => { if (!AU) { AU = new Audio('snd/ring.mp3'); AU.preload = 'auto'; AU.loop = true; } return AU; };
+async function arm() {
+  const a = audio();
+  try { a.muted = true; await a.play(); a.pause(); a.currentTime = 0; } catch (e) { }
+  a.muted = false;
+  await wake();
+  if (!P.visBound) { P.visBound = true; document.addEventListener('visibilitychange', () => { if (P && document.visibilityState === 'visible') { wake(); if (P.st === 'ready' && !P.ack) ring(); } }); }
+  if (navigator.vibrate) navigator.vibrate(60);
+  P.armed = true; paint();
+}
+async function wake() { try { if ('wakeLock' in navigator && !(P.lock && !P.lock.released)) P.lock = await navigator.wakeLock.request('screen'); } catch (e) { } }
+let buzz = null, flash = null;
+function ring() {
+  const a = audio(); a.loop = true; a.currentTime = 0; a.play().catch(() => { });
+  clearInterval(buzz); clearInterval(flash);
+  if (navigator.vibrate) { navigator.vibrate([400, 200, 400, 200, 400]); buzz = setInterval(() => navigator.vibrate([400, 200, 400, 200, 400]), 2400); }
+  let f = false; flash = setInterval(() => { f = !f; document.title = f ? '🔔 ' + t().ready : t().title; }, 900);
+}
+function hush() {
+  if (AU) { AU.pause(); AU.currentTime = 0; }
+  if (buzz) { clearInterval(buzz); buzz = null; try { navigator.vibrate?.(0); } catch (e) { } }
+  clearInterval(flash);
+  if (P) document.title = t().title;
+}
+
+// ===== الصفحة =====
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.49 1.09 6.33L12 17.31l-5.69 2.99 1.09-6.33-4.6-4.49 6.36-.92z"/></svg>';
+const rated = () => { try { return !!localStorage.getItem(RK('p-' + P.cur.id)); } catch (e) { return false; } };
+function rateHTML() {
+  const x = t(), url = P.cafe.reviewUrl;
+  if (!url) return '';
+  const r = rated();
+  return `<div class="rate${r ? ' done' : ''}"><b>${r ? x.rated : x.rateT}</b>${r ? '' : `<p>${x.rateS}</p>`}
+    <div class="stars">${[1, 2, 3, 4, 5].map(n => `<a class="star${r ? ' on' : ''}" href="${esc(url)}" target="_blank" rel="noopener" data-n="${n}" aria-label="${x.star(n)}">${STAR}</a>`).join('')}</div></div>`;
+}
+
+function pill() {
+  document.body.classList.remove('pgready');
+  const num = P.num || P.cur?.num, st = P.st;
+  let el = document.getElementById('pgpill');
+  if (!num || !['wait', 'ready'].includes(st)) return el?.remove();
+  if (!el) { el = document.createElement('a'); el.id = 'pgpill'; document.body.append(el); }
+  el.className = 'pgpill' + (st === 'ready' ? ' on' : '');
+  el.href = '#' + P.cafe.slug + '/pager';
+  el.innerHTML = `${icon('bell')}<span>${st === 'ready' ? t().ready : t().wait}</span><b class="num" dir="ltr">${pad3(num)}</b>`;
+}
+
+function paint() {
+  if (!P) return;
+  if (!onPage()) return pill();
+  document.getElementById('pgpill')?.remove();
+  const x = t(), c = P.cafe, st = P.st, lang = P.lang;
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+  if (st !== 'ready') document.title = x.title + ' · ' + tr(c.name, lang);
+  document.body.classList.toggle('pgready', st === 'ready');
+  const num = P.num || P.cur?.num;
+  let main;
+  if (!c.pager) main = `<div class="pgcard"><h1>${x.off}</h1><p>${x.offS}</p></div>`;
+  else if (st === 'getting' || (!num && st !== 'failed')) main = `<div class="pgcard"><p class="pgwait">${x.getting}</p></div>`;
+  else if (st === 'failed') main = `<div class="pgcard"><h1>${x.failed}</h1><button class="btn pri" id="again">${x.retry}</button></div>`;
+  else {
+    const head = { wait: x.wait, ready: x.ready, done: x.done, cancelled: x.cancelled }[st] || x.wait;
+    const sub = { wait: x.waitS, ready: P.ack ? x.thanks : x.readyS, done: x.doneS, cancelled: x.cancelledS }[st] || x.waitS;
+    main = `<div class="pgcard">
+      <small class="pglbl">${x.your}</small>
+      <div class="led ${st === 'done' || st === 'cancelled' ? 'dim' : ''}" dir="ltr">${ledSVG(num)}</div>
+      <h1>${head}</h1><p>${sub}</p>
+      ${st === 'wait' ? (P.armed ? `<div class="pgon">${icon('check')}<div><b>${x.isOn}</b><small>${x.isOnS}</small></div></div>`
+        : `<button class="pgarm" id="arm"><span class="bell">🔔</span><span><b>${x.on}</b><small>${x.onS}</small></span></button>`) : ''}
+      ${st === 'ready' && !P.ack ? `<button class="btn pgcome" id="come">${x.coming} 🏃</button>` : ''}
+      ${st === 'done' ? rateHTML() : ''}
+      ${st === 'done' || st === 'cancelled' ? `<button class="btn" id="fresh">${x.fresh}</button>` : ''}
+      ${P.err ? `<p class="warn">${x[P.err]}</p>` : ''}
+    </div>`;
+  }
+  const maps = c.contact?.maps;
+  P.app.innerHTML = `<div class="pg">
+    <header class="pgtop">
+      ${c.logo ? `<img class="logo" src="${esc(c.logo)}" alt="${esc(tr(c.name, lang))}">` : `<div class="mark">${esc(c.logoText || tr(c.name, 'en'))}</div>`}
+      <b>${esc(tr(c.name, lang))}</b>
+      <button class="btn sm" id="lng">${x.lang}</button>
+    </header>
+    ${main}
+    <nav class="pgacts">
+      <a class="btn" href="#${esc(c.slug)}">${icon('book')}${x.menu}</a>
+      ${maps ? `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">${icon('pin')}${x.map}</a>` : ''}
+    </nav>
+  </div>`;
+  const $ = s => P.app.querySelector(s);
+  $('#lng').onclick = () => { P.lang = P.lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('qrmenu-lang', P.lang); } catch (e) { } paint(); };
+  const a = $('#arm'); if (a) a.onclick = arm;
+  const g = $('#again'); if (g) g.onclick = take;
+  const f = $('#fresh'); if (f) f.onclick = () => { P.unsub?.(); hush(); take(); };
+  const cm = $('#come'); if (cm) cm.onclick = () => { P.ack = true; hush(); paint(); };
+  P.app.querySelectorAll('.stars .star').forEach(s => s.onclick = () => {
+    try { localStorage.setItem(RK('p-' + P.cur.id), s.dataset.n); } catch (e) { }
+    setTimeout(paint, 300);
+  });
+}

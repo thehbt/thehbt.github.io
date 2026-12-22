@@ -5,12 +5,13 @@ import { carStop } from './order.js';
 import { loadWithUpdates } from './updates.js';
 
 const app = document.getElementById('app');
+let pagerMod = null; // البيجر يتحمّل بس لما يفتح رابطه
 
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1)).trim().toLowerCase();
   if (h.startsWith('c-')) return; // روابط الأقسام داخل الصفحة
   document.getElementById('sheet')?.close();
-  if (h === 'admin' || h === 'orders') carStop();
+  if (h === 'admin' || h === 'orders') { carStop(); pagerMod?.pagerStop(); }
   if (h === 'admin') {
     const { showAdmin } = await import('./admin.js');
     return showAdmin(app);
@@ -24,8 +25,12 @@ async function route() {
   const { data } = await loadWithUpdates(db);
   const cafes = data.branches || [];
   const cafe = cafes.find(c => c.slug === slug && c.active !== false) || (cafes.filter(c => c.active !== false).length === 1 && !slug ? cafes[0] : null);
+  document.body.classList.remove('pgready');
+  if (cafe && mode === 'pager') { carStop(); document.getElementById('cartbar')?.remove(); pagerMod = await import('./pager.js'); return pagerMod.showPager(app, cafe); }
+  if (pagerMod && pagerMod.pagerCafe() !== cafe?.id) pagerMod.pagerStop();
   if (cafe) showMenu(app, cafe, data, { car: mode === 'car' });
   else showPicker(app, cafes);
+  pagerMod?.pagerPill();
 }
 
 addEventListener('hashchange', route);

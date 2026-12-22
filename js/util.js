@@ -36,6 +36,9 @@ export const allergenName = (id, lang) => { const a = ALLERGENS.find(x => x[0] =
 export const BADGES = [['best', 'الأكثر طلباً', 'Best seller'], ['new', 'جديد', 'New']];
 
 const P = {
+  check: '<path d="M4.5 12.5l4.5 4.5L19.5 6.5"/>',
+  book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   insta: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8"/>',
   chat: '<path d="M4 19.5l1.3-4A8 8 0 1 1 8.6 19z"/>',
