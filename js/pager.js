@@ -338,7 +338,7 @@ function paint() {
       ${st === 'wait' ? (P.armed ? `<div class="pgon">${icon('check')}<div><b>${x.isOn}</b><small>${x.isOnS}</small></div></div>
         <div class="pgtips"><b>${x.tipsT}</b><ul>${x.tips(browserName()).map(s => `<li>${s}</li>`).join('')}</ul></div>`
         : `<button class="pgarm" id="arm"><span class="bell">🔔</span><span><b>${x.on}</b><small>${x.onS}</small></span></button>`) : ''}
-      ${st === 'wait' || (st === 'ready' && !P.ack) ? waHTML() : ''}
+      ${c.waBackup && (st === 'wait' || (st === 'ready' && !P.ack)) ? waHTML() : ''}
       ${st === 'ready' && !P.ack ? `<button class="btn pgcome" id="come">${x.coming} 🏃</button>` : ''}
       ${st === 'done' ? rateHTML() : ''}
       ${st === 'done' || st === 'cancelled' ? `<button class="btn" id="fresh">${x.fresh}</button>` : ''}
