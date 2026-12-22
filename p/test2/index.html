@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تجربة النافذة العائمة</title>
+<style>
+  body{font:16px/1.5 system-ui,-apple-system,sans-serif;margin:0;padding:16px;background:#f4f4f2;color:#111}
+  h1{font-size:20px;margin:0 0 4px}
+  p{margin:0 0 10px;color:#555;font-size:14px}
+  ol{margin:0 0 12px;padding-inline-start:20px;font-size:14px;color:#333}
+  .b{display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:14px;font:600 17px system-ui;background:#0d7f84;color:#fff;text-align:start}
+  .b small{display:block;font-weight:400;font-size:13px;opacity:.9}
+  .b.alt{background:#3a1220}
+  .b.gray{background:#666}
+  #v{width:240px;height:135px;border-radius:12px;background:#000;display:block;margin:8px auto}
+  #log{direction:ltr;text-align:left;font:12px/1.45 ui-monospace,Menlo,monospace;background:#111;color:#cfc;padding:10px;border-radius:12px;white-space:pre-wrap;max-height:40vh;overflow:auto}
+</style>
+</head>
+<body>
+<h1>تجربة النافذة العائمة</h1>
+<p>الهدف: نشوف هل يقدر رقم الزبون يطلع في نافذة صغيرة فوق سناب وتيك توك، وتصير حمراء لما يجهز الطلب.</p>
+<ol>
+  <li>ارفع الصوت واضغط زر 1. المفروض تطلع نافذة صغيرة سوداء فيها رقم 027 وساعة ثواني.</li>
+  <li>اضغط زر 2، وبعدها على طول افتح تيك توك أو سناب.</li>
+  <li>راقب النافذة الصغيرة: الساعة تمشي؟ وبعد 30 ثانية تصير حمراء؟ تسمع رنة؟</li>
+  <li>ارجع هنا وصوّر السجل الأخضر.</li>
+</ol>
+<video id="v" muted playsinline autoplay></video>
+<button class="b" id="pip">1. شغّل النافذة العائمة<small>تطلع نافذة صغيرة فيها رقمك</small></button>
+<button class="b alt" id="late">2. جاهز بعد 30 ثانية<small>اضغط وافتح تيك توك أو سناب على طول</small></button>
+<button class="b gray" id="reset">رجّعها لوضع الانتظار</button>
+<div id="log"></div>
+<script>
+const $ = s => document.getElementById(s), L = $('log'), t0 = Date.now();
+const log = m => { const s = ((Date.now() - t0) / 1000).toFixed(1).padStart(6); L.textContent = s + 's  ' + m + '\n' + L.textContent; };
+log(navigator.userAgent.replace(/^Mozilla\/5.0 /, ''));
+// اللوحة اللي تنرسم في الفيديو
+const W = 640, H = 360, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const GLYPH = { 0: ['01110','10001','10011','10101','11001','10001','01110'], 2: ['01110','10001','00001','00010','00100','01000','11111'], 7: ['11111','00001','00010','00100','01000','01000','01000'] };
+let ready = false, flashOn = false, ticks = 0;
+function draw() {
+  ticks++;
+  flashOn = !flashOn;
+  const bg = ready ? (flashOn ? '#d7262b' : '#9e1418') : '#141414';
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // الرقم بالنقاط
+  const s = '027', cols = 19, rows = 9, cell = 26, ox = (W - cols * cell) / 2, oy = 40;
+  const lit = new Set();
+  [...s].forEach((d, k) => GLYPH[d].forEach((row, y) => [...row].forEach((b, x) => { if (b === '1') lit.add((1 + k * 6 + x) + ',' + (1 + y)); })));
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    g.beginPath(); g.arc(ox + x * cell + cell / 2, oy + y * cell + cell / 2, cell * .36, 0, 7);
+    g.fillStyle = lit.has(x + ',' + y) ? (ready ? '#fff' : '#ffcf66') : (ready ? 'rgba(255,255,255,.15)' : '#2b2b2b');
+    g.fill();
+  }
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.direction = 'rtl';
+  g.font = 'bold 42px -apple-system, system-ui, sans-serif';
+  g.fillText(ready ? 'طلبك جاهز! تفضل استلمه' : 'طلبك يتجهز', W / 2, 315);
+  g.font = '20px ui-monospace, Menlo, monospace'; g.textAlign = 'left'; g.direction = 'ltr';
+  g.fillStyle = 'rgba(255,255,255,.6)';
+  g.fillText(new Date().toLocaleTimeString('en-GB'), 14, 28);
+}
+draw();
+let lastTick = Date.now();
+setInterval(() => {
+  const now = Date.now(), gap = now - lastTick; lastTick = now;
+  if (gap > 3000) log('JS كان واقف ' + (gap / 1000).toFixed(0) + ' ثانية');
+  draw();
+}, 500);
+const v = $('v');
+// صوت الانتظار والرنة (نفس ملف البيجر)
+const hum = new Audio('../../snd/pager-alert.m4a'); hum.preload = 'auto';
+const RS = 3600;
+['play', 'pause', 'playing', 'waiting', 'error'].forEach(e => hum.addEventListener(e, () => log('hum ' + e + ' t=' + hum.currentTime.toFixed(1))));
+['play', 'pause', 'playing', 'error', 'enterpictureinpicture', 'leavepictureinpicture', 'webkitpresentationmodechanged'].forEach(e => v.addEventListener(e, () => log('video ' + e + (v.webkitPresentationMode ? ' mode=' + v.webkitPresentationMode : ''))));
+document.addEventListener('visibilitychange', () => log('visibility ' + document.visibilityState));
+$('pip').onclick = async () => {
+  try {
+    if (!v.srcObject) { if (!cv.captureStream) { log('captureStream غير مدعوم'); return; } v.srcObject = cv.captureStream(10); }
+    await v.play(); log('video.play OK');
+  } catch (e) { log('video.play FAILED ' + e.name + ': ' + e.message); }
+  try {
+    if (v.requestPictureInPicture && document.pictureInPictureEnabled !== false) { await v.requestPictureInPicture(); log('requestPictureInPicture OK'); }
+    else if (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')) { v.webkitSetPresentationMode('picture-in-picture'); log('webkitSetPresentationMode called'); }
+    else log('PiP غير مدعوم في هذا المتصفح');
+  } catch (e) { log('PiP FAILED ' + e.name + ': ' + e.message); }
+  try { hum.currentTime = 0; await hum.play(); log('hum.play OK'); } catch (e) { log('hum.play FAILED ' + e.name); }
+};
+$('late').onclick = () => {
+  log('جاهز بعد 30 ثانية…');
+  setTimeout(() => {
+    ready = true; draw(); log('READY: النافذة صارت حمراء (لو JS شغّال)');
+    try { hum.currentTime = RS; } catch (e) { log('seek FAILED ' + e.name); }
+    hum.play().then(() => log('ring play OK'), e => log('ring play FAILED ' + e.name));
+  }, 30000);
+};
+$('reset').onclick = () => { ready = false; draw(); if (hum.currentTime >= RS - 1) hum.currentTime = 0; log('reset'); };
+</script>
+</body>
+</html>
