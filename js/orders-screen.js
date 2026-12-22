@@ -30,7 +30,8 @@ const T = {
     pcol: { wait: 'يتجهز', ready: 'جاهز، ننتظر الزبون' }, pdone: 'استلموها اليوم', pbtn: { wait: 'جاهز، رن جواله', ready: 'استلم' },
     again: 'رن مرة ثانية', rang: n => n === 2 ? 'رن مرتين' : n <= 10 ? `رن <span class="num">${n}</span> مرات` : `رن <span class="num">${n}</span> مرة`, pcancelQ: n => `تلغي الرقم ${n}؟`, picked: 'استلم',
     phelp: 'الزبون يصوّر كود البيجر عند الكاشير ويطلع له رقم هنا مع صوت. اكتب الرقم على الفاتورة، ولما يجهز الطلب اضغط «جاهز» ويرن جواله.',
-    newPager: 'رقم بيجر جديد'
+    newPager: 'رقم بيجر جديد',
+    al: { none: 'ما شغّل التنبيه للحين', on: '🔔 التنبيه شغّال', lost: '📵 التنبيه ما يوصله', ring: '🔔 جواله يرن', call: '📢 ناده بصوت' }
   },
   en: {
     title: 'Car orders', loading: 'Loading…', switchTo: 'عربي',
@@ -55,7 +56,8 @@ const T = {
     pcol: { wait: 'Preparing', ready: 'Ready, waiting for pickup' }, pdone: 'Picked up today', pbtn: { wait: 'Ready, ring phone', ready: 'Picked up' },
     again: 'Ring again', rang: n => `Rang <span class="num">${n}</span> times`, pcancelQ: n => `Cancel number ${n}?`, picked: 'Picked up',
     phelp: 'The customer scans the pager code at the counter and their number shows up here with a sound. Write it on the receipt, and tap “Ready” when the order is done to ring their phone.',
-    newPager: 'New pager number'
+    newPager: 'New pager number',
+    al: { none: "Alert not turned on yet", on: '🔔 Alert is on', lost: "📵 Alert isn't reaching them", ring: '🔔 Their phone is ringing', call: '📢 Call the number out loud' }
   }
 };
 const NEXT = { new: 'preparing', preparing: 'ready', ready: 'done' };
@@ -386,11 +388,19 @@ function listenPager(F, db) {
   });
 }
 const ms = v => v?.toMillis?.() || 0;
+// حالة جوال الزبون: النبضة تجي كل 45 ثانية، ولو تأخرت أكثر من 100 ثانية يعني قفل سفاري أو الجوال طفى
+function alertLine(p) {
+  const x = t().al, seen = ms(p.seen), ok = seen && p.alert !== false && Date.now() - seen < 100000;
+  if (p.status === 'ready') return ok ? `<span class="pal ok">${x.ring}</span>` : `<span class="pal bad">${x.call}</span>`;
+  if (p.status !== 'wait') return '';
+  return !seen ? `<span class="pal">${x.none}</span>` : ok ? `<span class="pal ok">${x.on}</span>` : `<span class="pal bad">${x.lost}</span>`;
+}
 function pcard(p) {
   const x = t(), age = ago(p);
   return `<article class="pgc ${esc(p.status)}${R.flash === p.id ? ' flash' : ''}">
     <b class="num pgn" dir="ltr">${pad3(p.num)}</b>
     <small>${age}${p.rings > 1 ? ' · ' + x.rang(p.rings) : ''}</small>
+    ${alertLine(p)}
     ${p.status === 'wait' ? `<button class="btn pri" data-pid="${esc(p.id)}" data-pst="ready">${icon('bell')}${x.pbtn.wait}</button><button class="btn sm danger" data-pid="${esc(p.id)}" data-pst="cancelled" data-pnum="${pad3(p.num)}">${x.cancel}</button>`
       : p.status === 'ready' ? `<button class="btn pri" data-pid="${esc(p.id)}" data-pst="done">${x.pbtn.ready}</button><button class="btn sm" data-pid="${esc(p.id)}" data-pst="again">${x.again}</button>`
       : `<small>${p.status === 'cancelled' ? x.cancelled : x.picked}</small>`}

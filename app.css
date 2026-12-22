@@ -369,3 +369,6 @@ body.pgready .btn.pgcome{background:#fff;color:#d7262b;border-color:#fff;min-hei
 .pgc.flash{border:2px solid #e9a23b;box-shadow:0 0 0 4px color-mix(in srgb,#e9a23b 25%,transparent)}
 .pgc.done,.pgc.cancelled{opacity:.7}
 .pgc.done .pgn,.pgc.cancelled .pgn{font-size:30px}
+.pgc .pal{font-size:13px;font-weight:600;color:var(--muted)}
+.pgc .pal.ok{color:#1a8f4a}
+.pgc .pal.bad{color:#fff;background:#d7262b;border-radius:10px;padding:4px 6px}

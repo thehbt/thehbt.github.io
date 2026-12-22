@@ -9,7 +9,7 @@ const L = {
     title: 'البيجر', your: 'رقمك', getting: 'جاري أخذ رقمك…', lang: 'EN',
     wait: 'طلبك يتجهز', waitS: 'خل هذي الصفحة مفتوحة، وجوالك يرن أول ما يجهز طلبك',
     on: 'شغّل التنبيه', onS: 'اضغط هنا عشان يرن جوالك لما يجهز طلبك',
-    isOn: 'التنبيه شغّال', isOnS: 'ارفع صوت الجوال، وخل الصفحة مفتوحة، ولا تشغّل مقاطع أو أغاني لين يجهز طلبك',
+    isOn: 'التنبيه شغّال', isOnS: 'تقدر تقفل الجوال، وبيرن لك أول ما يجهز طلبك. ارفع الصوت، ولا تشغّل مقاطع أو أغاني لين يجهز',
     ready: 'طلبك جاهز', readyS: 'تفضل استلمه من الكاونتر', coming: 'جاي', thanks: 'ننتظرك عند الكاونتر',
     done: 'بالعافية', doneS: 'استلمت طلبك، نتمنى يعجبك', cancelled: 'انلغى هذا الرقم', cancelledS: 'لو فيه شي كلّم الكاشير',
     fresh: 'طلب جديد؟ خذ رقم', failed: 'ما قدرت آخذ لك رقم، تأكد من الإنترنت', retry: 'جرب مرة ثانية',
@@ -21,7 +21,7 @@ const L = {
     title: 'Pager', your: 'Your number', getting: 'Getting your number…', lang: 'ع',
     wait: 'Your order is being prepared', waitS: 'Keep this page open. Your phone will ring as soon as your order is ready',
     on: 'Turn on the alert', onS: 'Tap here so your phone rings when your order is ready',
-    isOn: 'Alert is on', isOnS: "Turn your volume up, keep this page open, and don't play videos or music until your order is ready",
+    isOn: 'Alert is on', isOnS: "You can lock your phone. It will ring as soon as your order is ready. Turn the volume up and don't play videos or music until then",
     ready: 'Your order is ready', readyS: 'Please pick it up at the counter', coming: 'On my way', thanks: 'See you at the counter',
     done: 'Enjoy', doneS: 'You picked up your order. Enjoy it', cancelled: 'This number was cancelled', cancelledS: 'Please ask the cashier if anything is wrong',
     fresh: 'New order? Get a number', failed: "Couldn't get you a number. Check your connection", retry: 'Try again',
@@ -50,6 +50,8 @@ export function ledSVG(n) {
 }
 
 let P = null;
+const DEBUG = new URLSearchParams(location.search).has('log'), LOG = [], T0 = Date.now();
+const dlog = m => { if (!DEBUG) return; LOG.unshift(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's  ' + m); LOG.length = Math.min(LOG.length, 80); const el = document.getElementById('pglog'); if (el) el.textContent = LOG.join('\n'); };
 const t = () => L[P.lang];
 const KEY = () => 'qrmenu-pager-' + P.cafe.id;
 const RK = id => 'qrmenu-rated-' + id;
@@ -125,6 +127,7 @@ async function follow() {
 
 function onData(d) {
   if (!P) return;
+  dlog('data ' + d.status + ' rings=' + d.rings + (document.visibilityState === 'visible' ? '' : ' (hidden)'));
   const was = P.st;
   // رقم قديم ما انقفل (الكاشير نسى يضغط استلم): رقم جديد
   if (P.first && ['wait', 'ready'].includes(d.status) && Date.now() - d.at > 3 * 3600e3) { P.first = false; P.unsub?.(); return take(); }
@@ -157,7 +160,12 @@ async function poll() {
 // بعد ضغطة الزبون يشتغل الهمس من أول الملف، فيعتبر الجوال إن الصفحة تشغّل صوت ويخليها شغالة حتى لو انقفلت الشاشة،
 // ولما يجهز الطلب نقفز لآخر الملف فيرن. الملف m4a عشان القفز يكون دقيق في الآيفون، وما نبدّل الملف أبداً
 const RING_START = 3600, RING_LEN = 45;
-let KA = null, buzz = null, flash = null, pollT = null;
+let KA = null, buzz = null, flash = null, pollT = null, beatT = null;
+async function beat() {
+  if (!P?.cur || !['wait', 'ready'].includes(P.st)) return;
+  try { const { F, db } = await fbFull(); await F.updateDoc(F.doc(db, 'pagers', P.cur.id), { seen: F.serverTimestamp(), alert: !!P.armed }); dlog('beat alert=' + !!P.armed); }
+  catch (e) { dlog('beat FAILED ' + (e.code || e.name)); }
+}
 function audio() {
   if (KA) return KA;
   KA = new Audio('snd/pager-alert.m4a');
@@ -173,13 +181,14 @@ function audio() {
     if (P.ringing && ++P.loops < 3) KA.currentTime = RING_START; else { P.ringing = false; KA.currentTime = 0; }
     KA.play().catch(() => { });
   });
-  KA.addEventListener('pause', () => { if (P && P.armed && !P.releasing && !KA.ended) { P.armed = false; paint(); } });
+  KA.addEventListener('pause', () => { dlog('audio pause t=' + KA.currentTime.toFixed(1)); if (P && P.armed && !P.releasing && !KA.ended) { P.armed = false; beat(); paint(); } });
+  if (DEBUG) ['play', 'playing', 'seeked', 'waiting', 'stalled', 'ended', 'error'].forEach(e => KA.addEventListener(e, () => dlog('audio ' + e + ' t=' + KA.currentTime.toFixed(1) + (e === 'error' ? ' code=' + KA.error?.code : ''))));
   return KA;
 }
 async function arm() {
   const a = audio();
   P.releasing = false;
-  try { if (!P.ringing && a.currentTime >= RING_START - 1) a.currentTime = 0; await a.play(); } catch (e) { console.warn('pager audio', e); }
+  try { if (!P.ringing && a.currentTime >= RING_START - 1) a.currentTime = 0; await a.play(); dlog('arm play OK'); } catch (e) { console.warn('pager audio', e); dlog('arm play FAILED ' + e.name); }
   await wake();
   if (!P.visBound) {
     P.visBound = true;
@@ -190,6 +199,7 @@ async function arm() {
     });
   }
   clearInterval(pollT); pollT = setInterval(poll, 15000);
+  clearInterval(beatT); beatT = setInterval(beat, 45000);
   if ('mediaSession' in navigator) {
     try {
       navigator.mediaSession.setActionHandler('play', () => { audio().play().catch(() => { }); });
@@ -197,7 +207,7 @@ async function arm() {
     } catch (e) { }
   }
   if (navigator.vibrate) navigator.vibrate(60);
-  P.armed = !a.paused; meta(); paint();
+  P.armed = !a.paused; meta(); paint(); beat();
 }
 async function wake() { try { if ('wakeLock' in navigator && !(P.lock && !P.lock.released)) P.lock = await navigator.wakeLock.request('screen'); } catch (e) { } }
 // اسم المقهى ورقم الزبون على شاشة القفل (مكان اسم الأغنية)
@@ -215,6 +225,7 @@ function meta() {
 }
 function ring() {
   const a = audio();
+  dlog('ring paused=' + a.paused + ' t=' + a.currentTime.toFixed(1));
   P.ringing = true; P.loops = 0;
   a.currentTime = RING_START;
   if (a.paused) a.play().catch(() => { });
@@ -232,7 +243,7 @@ function hush() {
 }
 function release() {
   hush();
-  clearInterval(pollT);
+  clearInterval(pollT); clearInterval(beatT);
   if (KA && P) { P.releasing = true; KA.pause(); P.armed = false; }
   meta();
 }
@@ -295,6 +306,7 @@ function paint() {
       <button class="btn sm" id="lng">${x.lang}</button>
     </header>
     ${main}
+    ${DEBUG ? `<pre id="pglog" style="direction:ltr;text-align:left;font:11px/1.4 ui-monospace,Menlo,monospace;background:#111;color:#cfc;padding:8px;border-radius:10px;white-space:pre-wrap;max-height:35vh;overflow:auto;margin:0">${esc(LOG.join('\n'))}</pre>` : ''}
     <nav class="pgacts">
       <a class="btn" href="#${esc(c.slug)}">${icon('book')}${x.menu}</a>
       ${maps ? `<a class="btn" href="${esc(maps)}" target="_blank" rel="noopener">${icon('pin')}${x.map}</a>` : ''}
