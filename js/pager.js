@@ -11,7 +11,7 @@ const L = {
     on: 'شغّل التنبيه', onS: 'اضغط هنا عشان يرن جوالك لما يجهز طلبك',
     isOn: 'التنبيه شغّال', isOnS: 'تقدر تقفل الجوال أو تفتح سناب وتيك توك، وبيرن لك أول ما يجهز طلبك',
     pipOpen: 'افتح النافذة العائمة', pipHint: 'النافذة العائمة مقفلة، افتحها عشان يوصلك التنبيه وأنت في تطبيق ثاني',
-    tipsT: 'عشان توصلك الرنة:', tips: b => ['ارفع صوت الجوال', 'رقمك بيطلع في نافذة صغيرة فوق التطبيقات، لا تقفلها', `خلّ ${b} مفتوح، ولا تقفله من الخلفية`],
+    tipsT: 'عشان توصلك الرنة:', tips: b => ['ارفع صوت الجوال', 'رقمك بيطلع في نافذة صغيرة فوق التطبيقات. لو تبي تخفيها اسحبها لطرف الشاشة، ولا تقفلها بعلامة ×', `خلّ ${b} مفتوح، ولا تقفله من الخلفية`],
     browser: { safari: 'سفاري', chrome: 'كروم', other: 'المتصفح' },
     waT: 'احتياط لو ما وصلك التنبيه', waS: 'لو فتحت سناب أو تيك توك أو قفلت المتصفح، نرسل لك واتساب أول ما يجهز طلبك',
     waPh: 'رقم جوالك 05xxxxxxxx', waSave: 'احفظ رقمي', waOk: n => `بنرسل لك واتساب على <span dir="ltr">${n}</span> لو ما وصلك التنبيه`,
@@ -29,7 +29,7 @@ const L = {
     on: 'Turn on the alert', onS: 'Tap here so your phone rings when your order is ready',
     isOn: 'Alert is on', isOnS: 'You can lock your phone or open Snapchat and TikTok. It will ring as soon as your order is ready',
     pipOpen: 'Open the floating window', pipHint: 'The floating window is closed. Open it so the alert reaches you in other apps',
-    tipsT: 'So the ring reaches you:', tips: b => ['Turn your volume up', 'Your number stays in a small floating window over other apps. Please keep it open', `Keep ${b} open, and please don't close it from the app switcher`],
+    tipsT: 'So the ring reaches you:', tips: b => ['Turn your volume up', 'Your number stays in a small floating window over other apps. To hide it, swipe it to the edge of the screen instead of closing it with ×', `Keep ${b} open, and please don't close it from the app switcher`],
     browser: { safari: 'Safari', chrome: 'Chrome', other: 'your browser' },
     waT: "Backup if the alert doesn't reach you", waS: 'If you open Snapchat or TikTok, or close your browser, we will WhatsApp you as soon as your order is ready',
     waPh: 'Your mobile 05xxxxxxxx', waSave: 'Save my number', waOk: n => `We will WhatsApp you on <span dir="ltr">${n}</span> if the alert doesn't reach you`,
@@ -264,6 +264,7 @@ async function arm() {
       if (document.visibilityState === 'visible') {
         wake();
         if (P.wasArmed && KA && KA.paused && ['wait', 'ready'].includes(P.st)) KA.play().then(() => dlog('resumed'), e => dlog('resume FAILED ' + e.name));
+        if (P.wasArmed && PV && !pipOn() && ['wait', 'ready'].includes(P.st)) setTimeout(() => { if (P && !pipOn() && document.visibilityState === 'visible') { dlog('pip reopen'); openPip(); } }, 600);
         if (P.st === 'ready' && !P.ack && !P.ringing) ring();
       }
       else poll();
