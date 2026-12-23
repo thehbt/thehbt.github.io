@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جااي | Jaaay</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="جااي: بيجر وطلب من السيارة ومنيو إلكتروني للمقاهي والمطاعم، كلها من جوال العميل بدون أجهزة وبدون تطبيق.">
+<meta name="claude:search" content="جااي Jaaay: بيجر رقمي وطلب من السيارة ومنيو إلكتروني للمقاهي والمطاعم، وبطاقات ولاء وإشعارات قرب قريباً. باقات شهرية وسنوية.">
+<meta property="og:title" content="جااي | Jaaay"><meta property="og:description" content="بيجر وطلب من السيارة ومنيو إلكتروني، كلها من جوال عميلك.">
+<meta name="theme-color" content="#0a0c0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0c0b'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%236ee07a'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%236ee07a' stroke-width='4' opacity='.5'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Thmanyah Sans";src:url(ThmanyahSans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url(ThmanyahSans-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url(ThmanyahSans-900.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{color-scheme:dark;--bg:#0a0c0b;--s:#111412;--l:#222824;--f:#f2f5f2;--mu:#a3aca5;--a:#6ee07a;--k:#0a140c;--g:#0f1a11;--m:clamp(18px,4.5vw,56px)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/56px 56px,var(--bg);color:var(--f);font:400 18px/1.6 "Thmanyah Sans",Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}ul{list-style:none;padding:0}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px;border-radius:8px}
+.w{max-width:1180px;margin-inline:auto;padding-inline:var(--m)}section{padding-block:clamp(44px,7vw,88px)}
+h1,h2,h3{font-weight:900;line-height:1.15}h2{font-size:clamp(32px,4.4vw,50px);margin-bottom:28px}.d{color:var(--a)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border-radius:12px;background:var(--a);color:var(--k);font-weight:700;font-size:19px;border:0;cursor:pointer;transition:transform .15s,background .15s}.btn:hover{background:#8aea94}.btn:active{transform:scale(.97)}.btn.g{background:rgba(17,20,18,.8);color:var(--f);border:1px solid #38413a}.btn.g:hover{border-color:var(--a)}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(10,12,11,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.05)}
+.top .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px}
+.logo{display:flex;align-items:baseline;gap:10px;font-weight:900;font-size:30px;line-height:1}.logo small{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--mu)}
+.nav{display:flex;align-items:center;gap:28px;font-size:17px}.nav a:not(.btn):hover{color:var(--a)}.nav .btn{min-height:44px;padding:0 20px;font-size:17px}
+/* hero */
+.hero{padding:0;position:relative;overflow:hidden;background:radial-gradient(560px 520px at 26% 52%,rgba(110,224,122,.22),transparent 72%)}
+.hero .w{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,64px);align-items:center;min-height:min(86vh,760px);padding-block:40px}
+.hero h1{font-size:clamp(64px,9vw,118px);line-height:1.2}.hero .sub{font-size:clamp(22px,2.3vw,30px);font-weight:700;margin-top:clamp(12px,2.2vw,30px);line-height:1.35}.hero .sm{color:var(--mu);font-size:clamp(17px,1.6vw,20px);margin-top:10px}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+/* phone */
+.ph{justify-self:center;position:relative;width:min(300px,76vw);aspect-ratio:9/19;border-radius:48px;padding:10px;background:#1b211d;box-shadow:0 0 0 1px #2c352f,0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(110,224,122,.12)}
+.scr{position:relative;height:100%;border-radius:39px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#1d3a24,#0c120e 60%);direction:rtl}
+.isl{position:absolute;top:10px;left:50%;transform:translateX(-50%);height:30px;width:96px;border-radius:20px;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 12px;transition:width .5s cubic-bezier(.3,1.4,.5,1);z-index:3;overflow:hidden}
+.isl b,.isl i{opacity:0;transition:opacity .3s;font-size:12px;font-style:normal;white-space:nowrap}.isl b{color:var(--a)}
+.ready .isl{width:170px}.ready .isl b,.ready .isl i{opacity:1;transition-delay:.25s}
+.clk{text-align:center;padding-top:58px}.clk span{display:block;font-size:13px;color:#c9d6cc}.clk strong{display:block;font-size:64px;font-weight:700;line-height:1.1;font-family:-apple-system,"SF Pro Display","Segoe UI",sans-serif;letter-spacing:-1px}
+.nt{position:absolute;top:44%;inset-inline:10px;background:rgba(40,48,43,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;transform:translateY(24px) scale(.96);opacity:0;transition:transform .55s cubic-bezier(.3,1.3,.5,1),opacity .3s;z-index:2}
+.ready .nt{transform:none;opacity:1;transition-delay:.6s}
+.ic{flex:none;width:34px;height:34px;border-radius:9px;background:var(--a);color:var(--k);display:grid;place-items:center;font-weight:900;font-size:19px}
+.nt p{font-size:12px;line-height:1.4}.nt p b{display:block;font-size:13px}
+.la{position:absolute;bottom:16px;inset-inline:10px;background:rgba(17,22,19,.9);border:1px solid #2a332d;border-radius:22px;padding:14px}
+.la .r{display:flex;justify-content:space-between;align-items:center;gap:8px}.la .n{font-size:12px;color:var(--mu)}.la .n strong{display:block;font-size:30px;color:var(--f);line-height:1.15}
+.st{font-size:14px;font-weight:700;color:#e9c46a}.ready .st{color:var(--a)}
+.bar{display:flex;gap:5px;margin-top:12px}.bar i{flex:1;height:6px;border-radius:6px;background:#2a332d;transition:background .4s}.bar i.on{background:var(--a)}
+/* products */
+.pr{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.c{grid-column:span 2;background:var(--s);border:1px solid var(--l);border-radius:22px;padding:26px 24px;position:relative;transition:border-color .15s,transform .2s}.c:hover{border-color:var(--a);transform:translateY(-3px)}
+.c.soon{grid-column:span 3;background:transparent;border-style:dashed;border-color:#2e3832}.c.soon:hover{transform:none;border-color:#3d4a42}
+.c .i{width:52px;height:52px;border-radius:14px;background:var(--g);display:grid;place-items:center;color:var(--a);margin-bottom:18px}.c .i svg{width:28px;height:28px}
+.c h3{font-size:26px;margin-bottom:6px}.c p{color:var(--mu)}.c .no{position:absolute;top:22px;inset-inline-end:24px;font-weight:900;font-size:15px;color:#3b4a40}
+.tag{position:absolute;top:20px;inset-inline-end:20px;font-size:14px;font-weight:700;color:var(--a);border:1px solid #2f5a37;background:var(--g);border-radius:99px;padding:3px 12px}
+.soon .i{background:#151a17;color:#6b8a71}
+/* steps */
+.sp{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.sp li{border-top:2px solid var(--l);padding-top:20px;font-size:22px;font-weight:700;line-height:1.4}.sp li:before{counter-increment:s;content:counter(s);display:block;font-size:44px;font-weight:900;color:var(--a);line-height:1;margin-bottom:12px}
+/* pricing */
+.pt{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:28px}.pt h2{margin:0}
+.tg{display:inline-flex;background:var(--s);border:1px solid var(--l);border-radius:14px;padding:5px}.tg button{border:0;background:none;cursor:pointer;min-height:44px;padding:0 20px;border-radius:10px;font-size:17px;font-weight:700;color:var(--mu)}.tg button[aria-pressed=true]{background:var(--a);color:var(--k)}.tg em{font-style:normal;font-weight:400;font-size:14px}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.p{background:var(--s);border:1px solid var(--l);border-radius:22px;padding:28px 26px;display:flex;flex-direction:column;position:relative}
+.p.hi{border-color:var(--a);background:linear-gradient(180deg,rgba(110,224,122,.09),var(--s) 46%)}
+.p h3{font-size:24px}.p .pp{display:flex;align-items:baseline;gap:8px;margin:14px 0 4px}.p .pp strong{font-size:58px;font-weight:900;line-height:1}.p .pp span{color:var(--mu);font-size:17px}
+.p .ps{color:var(--mu);font-size:15px;min-height:24px}
+.p ul{margin:20px 0 26px;flex:1}.p li{padding-inline-start:28px;position:relative;margin-top:10px}.p li:before{content:"";position:absolute;inset-inline-start:0;top:.45em;width:16px;height:9px;border-inline-start:2.5px solid var(--a);border-bottom:2.5px solid var(--a);transform:rotate(-45deg) scaleX(-1);transform-origin:center}
+.p li.s{color:var(--mu)}.p li.s:before{border-color:#4a5a4f}
+.p .btn{width:100%}.p:not(.hi) .btn{background:transparent;color:var(--f);border:1px solid #38413a}.p:not(.hi) .btn:hover{border-color:var(--a);color:var(--a)}
+.p .tag{top:-14px;inset-inline-end:22px;background:var(--a);color:var(--k);border:0}
+.pn{margin-top:20px;color:var(--mu);font-size:16px;text-align:center}
+/* cta */
+.cta{background:var(--g);border-block:1px solid #1f3323;text-align:center}.cta h2{margin-bottom:12px}.cta p{color:#b9c9bc;font-size:20px}.cta .act{justify-content:center}
+footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 28px;padding-block:26px 34px;color:var(--mu);font-size:16px}
+.so{display:flex;gap:8px}.so a{width:44px;height:44px;border-radius:12px;border:1px solid var(--l);display:grid;place-items:center}.so a:hover{border-color:var(--a);color:var(--a)}.so svg{width:20px;height:20px}
+footer .ml:hover{color:var(--a)}
+@media(max-width:900px){.pr{grid-template-columns:1fr 1fr}.c,.c.soon{grid-column:span 1}.c:first-child{grid-column:span 2}.pk{grid-template-columns:1fr;max-width:480px;margin-inline:auto}.p.hi{order:-1}}
+@media(max-width:760px){.nav a:not(.btn){display:none}.hero{background:radial-gradient(420px 420px at 50% 70%,rgba(110,224,122,.22),transparent 72%)}.hero .w{grid-template-columns:1fr;min-height:0;text-align:center;padding-block:36px 52px}.act{justify-content:center}.act .btn{flex:1;padding:0 12px}.sp{grid-template-columns:1fr;gap:4px}.sp li{display:flex;align-items:center;gap:16px;padding-block:16px}.sp li:before{margin:0;font-size:36px;width:28px}.pt{flex-direction:column;align-items:stretch;text-align:center}.tg{align-self:center}footer .w{justify-content:center;text-align:center}}
+@media(max-width:520px){.pr{grid-template-columns:1fr;gap:12px}.c:first-child{grid-column:span 1}.c{padding:20px 18px;display:grid;grid-template-columns:52px 1fr;column-gap:16px;align-items:start}.c .i{grid-row:span 2;margin:0}.c h3{font-size:23px;margin:0;padding-inline-end:64px}.c p{grid-column:2;font-size:17px}.c .no{display:none}.c .tag{top:18px;inset-inline-end:16px}.ph{width:min(258px,68vw)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header class="top"><div class="w"><a class="logo" href="#" aria-label="جااي، الرئيسية"><span>جااي<span class="d">.</span></span><small>JAAAY</small></a><nav class="nav"><a href="#pr">المنتجات</a><a href="#pk">الباقات</a><a class="btn" href="https://wa.me/966531115706?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D8%AC%D8%A7%D8%A7%D9%8A">ابدأ الحين</a></nav></div></header>
+<main>
+<section class="hero"><div class="w">
+<div><h1>جااي<span class="d">.</span></h1><p class="sub">بيجر وطلب من السيارة ومنيو إلكتروني،<br>كلها من جوال عميلك.</p><p class="sm">بدون أجهزة، وبدون ما يحمّل تطبيق.</p>
+<div class="act"><a class="btn" href="https://wa.me/966531115706?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D8%AC%D8%A7%D8%A7%D9%8A">ابدأ الحين</a><a class="btn g" href="#pk">شوف الباقات</a></div></div>
+<div class="ph" aria-label="شاشة جوال العميل: يوصله تنبيه إن طلبه جاهز" role="img"><div class="scr" id="scr">
+<div class="isl" aria-hidden="true"><i>27</i><b>● جاهز</b></div>
+<div class="nt" aria-hidden="true"><div class="ic">ج</div><p><b>طلبك جاهز ☕</b>حياك عند الكاشير، طلب رقم 27</p></div>
+<div class="clk" aria-hidden="true"><span>الثلاثاء 23 ديسمبر</span><strong>9:41</strong></div>
+<div class="la" aria-hidden="true"><div class="r"><div class="n">ذا هبت<strong>رقم 27</strong></div><div class="st" id="st">يتحضّر…</div></div><div class="bar" id="bar"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+</div></div>
+</div></section>
+
+<section id="pr"><div class="w"><h2>منتجاتنا<span class="d">.</span></h2><ul class="pr">
+<li class="c"><span class="no">01</span><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg></div><h3>البيجر</h3><p>يمسح الباركود، ويوصله تنبيه على جواله أول ما يجهز طلبه.</p></li>
+<li class="c"><span class="no">02</span><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 16v-3.2L5.4 8a2 2 0 0 1 1.9-1.3h9.4A2 2 0 0 1 18.6 8l1.9 4.8V16"/><path d="M3.5 12.8h17M9.5 16h5"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/></svg></div><h3>الطلب من السيارة</h3><p>يطلب وهو في سيارته، ويوصله طلبه لين عنده.</p></li>
+<li class="c"><span class="no">03</span><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 14h3v3h-3zM17.5 17.5H21V21h-3.5z"/></svg></div><h3>المنيو الإلكتروني</h3><p>منيو بهوية محلك، عربي وإنجليزي، وتعدّل الأسعار بنفسك.</p></li>
+<li class="c soon"><span class="tag">قريباً</span><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><circle cx="7.5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="16.5" cy="12" r="1.7"/></svg></div><h3>بطاقات الولاء</h3><p>بطاقة أختام في محفظة جواله، وكل زيارة بختم.</p></li>
+<li class="c soon"><span class="tag">قريباً</span><div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></div><h3>إشعارات القرب</h3><p>يمر جنب محلك؟ يطلع له: حياك الله، لك عرض.</p></li>
+</ul></div></section>
+
+<section style="padding-top:0"><div class="w"><h2>كيف يشتغل<span class="d">.</span></h2><ol class="sp" style="list-style:none;padding:0">
+<li>نجهز لك الباركود بهوية محلك</li><li>عميلك يمسح ويطلب من جواله</li><li>تضغط «جاهز»، ويوصله التنبيه</li>
+</ol></div></section>
+
+<section id="pk" style="padding-top:0"><div class="w"><div class="pt"><h2>الباقات<span class="d">.</span></h2><div class="tg" role="group" aria-label="مدة الاشتراك"><button type="button" aria-pressed="true" data-p="m">شهري</button><button type="button" aria-pressed="false" data-p="y">سنوي <em>شهرين مجاناً</em></button></div></div>
+<div class="pk">
+<div class="p"><h3>بيجر</h3><div class="pp"><strong data-m="39" data-y="390">39</strong><span class="u">ريال / شهرياً</span></div><p class="ps">لكل فرع</p><ul><li>البيجر من جوال العميل</li><li>شاشة الطلبات للكاشير</li><li>باركود بهوية محلك للطباعة</li></ul><a class="btn" data-plan="باقة بيجر" href="#">اشترك</a></div>
+<div class="p"><h3>بيجر + سيارة</h3><div class="pp"><strong data-m="69" data-y="690">69</strong><span class="u">ريال / شهرياً</span></div><p class="ps">لكل فرع</p><ul><li>كل اللي في باقة بيجر</li><li>الطلب من السيارة</li><li>تنبيه للكاشير أول ما يوصل الطلب</li></ul><a class="btn" data-plan="باقة بيجر + سيارة" href="#">اشترك</a></div>
+<div class="p hi"><span class="tag">الأفضل</span><h3>جااي كامل</h3><div class="pp"><strong data-m="99" data-y="990">99</strong><span class="u">ريال / شهرياً</span></div><p class="ps">لكل فرع</p><ul><li>البيجر والطلب من السيارة</li><li>المنيو الإلكتروني</li><li>ألوان محلك وشعاره في كل الشاشات</li><li>أولوية في الدعم</li><li class="s">بطاقات الولاء والإشعارات أول ما تنزل</li></ul><a class="btn" data-plan="باقة جااي كامل" href="#">اشترك</a></div>
+</div><p class="pn">بطاقات الولاء وإشعارات القرب قريباً.</p></div></section>
+
+<section class="cta"><div class="w"><h2>خلّ عميلك يرتاح<span class="d">.</span></h2><p>نجهز لك كل شيء، وأنت بس اضغط «جاهز».</p><div class="act"><a class="btn" href="https://wa.me/966531115706?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D8%AC%D8%A7%D8%A7%D9%8A">كلمنا واتساب</a><a class="btn g" href="mailto:hello@jaaay.net">hello@jaaay.net</a></div></div></section>
+</main>
+<footer><div class="w"><a class="logo" href="#" style="font-size:24px">جااي<span class="d">.</span></a>
+<div class="so">
+<a href="https://www.instagram.com/jaaayapp" aria-label="إنستقرام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+<a href="https://x.com/jaaayapp" aria-label="إكس"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a>
+<a href="https://www.snapchat.com/add/jaaayapp" aria-label="سناب شات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 0 5 2.2 5 5.2v2.3l1.8-.5c.6 0 .8.7.3 1l-2 1.1c.6 1.8 2 3.1 3.6 3.6-.3.8-1.6 1-2.7 1.2-.2.6-.2 1.2-.6 1.3-.8.2-1.8-.3-3 .2-1 .4-1.5 1.4-2.4 1.4s-1.4-1-2.4-1.4c-1.2-.5-2.2 0-3-.2-.4-.1-.4-.7-.6-1.3-1.1-.2-2.4-.4-2.7-1.2 1.6-.5 3-1.8 3.6-3.6l-2-1.1c-.5-.3-.3-1 .3-1l1.8.5V8.2C7 5.2 9 3 12 3z"/></svg></a>
+<a href="https://www.youtube.com/@jaaayapp" aria-label="يوتيوب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg></a>
+</div><a class="ml" href="mailto:hello@jaaay.net" dir="ltr">hello@jaaay.net</a></div></footer>
+<script>
+(function(){
+var wa="https://wa.me/966531115706?text=";
+document.querySelectorAll("[data-plan]").forEach(function(a){a.href=wa+encodeURIComponent("السلام عليكم، أبي أشترك في جااي: "+a.dataset.plan)});
+var bs=document.querySelectorAll(".tg button");
+bs.forEach(function(b){b.addEventListener("click",function(){var y=b.dataset.p==="y";
+bs.forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
+document.querySelectorAll("[data-m]").forEach(function(s){s.textContent=y?s.dataset.y:s.dataset.m});
+document.querySelectorAll(".pp .u").forEach(function(u){u.textContent=y?"ريال / سنوياً":"ريال / شهرياً"});
+document.querySelectorAll("[data-plan]").forEach(function(a){var base=a.dataset.plan;a.href=wa+encodeURIComponent("السلام عليكم، أبي أشترك في جااي: "+base+(y?" (سنوي)":" (شهري)"))});
+})});
+var scr=document.getElementById("scr"),st=document.getElementById("st"),bar=document.querySelectorAll("#bar i");
+function set(r){scr.classList.toggle("ready",r);st.textContent=r?"جاهز ✓":"يتحضّر…";bar.forEach(function(i,n){i.classList.toggle("on",r||n<2)})}
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){set(true);return}
+var r=false;set(false);setInterval(function(){r=!r;set(r)},r?4000:3200);
+})();
+</script>
+</body></html>
