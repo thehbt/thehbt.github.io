@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تجربة النافذة العائمة 2</title>
+<style>
+  body{font:16px/1.5 system-ui,-apple-system,sans-serif;margin:0;padding:16px;background:#f4f4f2;color:#111}
+  h1{font-size:20px;margin:0 0 4px}
+  p{margin:0 0 10px;color:#555;font-size:14px}
+  ol{margin:0 0 12px;padding-inline-start:20px;font-size:14px;color:#333}
+  .b{display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:14px;font:600 17px system-ui;background:#0d7f84;color:#fff;text-align:start}
+  .b small{display:block;font-weight:400;font-size:13px;opacity:.9}
+  .b.alt{background:#3a1220}
+  .b.gray{background:#666}
+  #v{width:100%;max-width:360px;aspect-ratio:16/9;border-radius:12px;background:#000;display:block;margin:8px auto}
+  #log{direction:ltr;text-align:left;font:12px/1.45 ui-monospace,Menlo,monospace;background:#111;color:#cfc;padding:10px;border-radius:12px;white-space:pre-wrap;max-height:40vh;overflow:auto}
+</style>
+</head>
+<body>
+<h1>تجربة النافذة العائمة 2</h1>
+<p>هالمرة النافذة فيديو عادي بدل الرسم، لأن التجربة الأولى ما طلعت فيها النافذة العائمة.</p>
+<ol>
+  <li>اضغط زر 1. المفروض يطلع الفيديو في نافذة صغيرة عائمة. لو ما طلعت، اضغط زر النافذة العائمة اللي في أزرار الفيديو نفسه.</li>
+  <li>اضغط زر 2، وافتح تيك توك على طول.</li>
+  <li>راقب النافذة فوق تيك توك: الخط الأبيض اللي تحت يتحرك؟ وبعد 30 ثانية تصير حمراء؟</li>
+  <li>ارجع هنا وصوّر السجل الأخضر كامل (انزل لآخره).</li>
+</ol>
+<video id="v" src="pip027.mp4" muted playsinline controls preload="auto"></video>
+<button class="b" id="pip">1. شغّل النافذة العائمة</button>
+<button class="b alt" id="late">2. جاهز بعد 30 ثانية<small>اضغط وافتح تيك توك على طول</small></button>
+<button class="b gray" id="reset">رجّعها لوضع الانتظار</button>
+<div id="log"></div>
+<script>
+const $ = s => document.getElementById(s), L = $('log'), t0 = Date.now(), v = $('v');
+const log = m => { const s = ((Date.now() - t0) / 1000).toFixed(1).padStart(6); L.textContent += s + 's  ' + m + '\n'; };
+log(navigator.userAgent.replace(/^Mozilla\/5.0 /, ''));
+log('PiP API: ' + (!!v.requestPictureInPicture) + ' / pictureInPictureEnabled=' + document.pictureInPictureEnabled + ' / webkit=' + (!!v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')));
+let ready = false;
+// أول 4 ثواني من الفيديو: انتظار، وآخر 4: جاهز
+v.addEventListener('timeupdate', () => {
+  if (!ready && v.currentTime >= 3.85) v.currentTime = 0;
+  else if (ready && (v.currentTime >= 7.85 || v.currentTime < 4)) v.currentTime = 4;
+});
+v.addEventListener('ended', () => { v.currentTime = ready ? 4 : 0; v.play().catch(() => { }); });
+['play', 'pause', 'waiting', 'error', 'enterpictureinpicture', 'leavepictureinpicture', 'webkitpresentationmodechanged'].forEach(e => v.addEventListener(e, () => log('video ' + e + ' mode=' + (v.webkitPresentationMode || (document.pictureInPictureElement ? 'pip' : 'inline')) + ' t=' + v.currentTime.toFixed(1))));
+document.addEventListener('visibilitychange', () => log('visibility ' + document.visibilityState));
+let lastTick = Date.now();
+setInterval(() => { const now = Date.now(), gap = now - lastTick; lastTick = now; if (gap > 3000) log('JS كان واقف ' + (gap / 1000).toFixed(0) + ' ثانية'); }, 500);
+const ring = new Audio('../../snd/ring.mp3'); ring.preload = 'auto';
+$('pip').onclick = async () => {
+  try { await v.play(); log('video.play OK'); } catch (e) { log('video.play FAILED ' + e.name + ': ' + e.message); }
+  try {
+    if (v.requestPictureInPicture) { await v.requestPictureInPicture(); log('requestPictureInPicture OK'); }
+    else if (v.webkitSetPresentationMode) { v.webkitSetPresentationMode('picture-in-picture'); log('webkitSetPresentationMode called'); }
+    else log('ما فيه نافذة عائمة في هذا المتصفح');
+  } catch (e) {
+    log('requestPictureInPicture FAILED ' + e.name + ': ' + e.message);
+    try { if (v.webkitSetPresentationMode) { v.webkitSetPresentationMode('picture-in-picture'); log('webkitSetPresentationMode called (fallback)'); } } catch (x) { log('webkit FAILED ' + x.name); }
+  }
+  try { ring.muted = true; await ring.play(); ring.pause(); ring.currentTime = 0; ring.muted = false; log('ring unlocked'); } catch (e) { log('ring unlock FAILED ' + e.name); }
+};
+$('late').onclick = () => {
+  log('جاهز بعد 30 ثانية…');
+  setTimeout(() => {
+    ready = true; v.currentTime = 4; log('READY (لو ظهر هالسطر في وقته، JS كان شغّال)');
+    ring.play().then(() => log('ring play OK'), e => log('ring play FAILED ' + e.name));
+  }, 30000);
+};
+$('reset').onclick = () => { ready = false; v.currentTime = 0; ring.pause(); log('reset'); };
+</script>
+</body>
+</html>
