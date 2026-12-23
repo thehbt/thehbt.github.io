@@ -9,8 +9,9 @@ const L = {
     title: 'البيجر', your: 'رقمك', getting: 'جاري أخذ رقمك…', lang: 'EN',
     wait: 'طلبك يتجهز', waitS: 'خل هذي الصفحة مفتوحة، وجوالك يرن أول ما يجهز طلبك',
     on: 'شغّل التنبيه', onS: 'اضغط هنا عشان يرن جوالك لما يجهز طلبك',
-    isOn: 'التنبيه شغّال', isOnS: 'تقدر تقفل الجوال، وبيرن لك أول ما يجهز طلبك',
-    tipsT: 'عشان توصلك الرنة:', tips: b => ['ارفع صوت الجوال', `خلّ ${b} مفتوح، ولا تقفله من الخلفية`, 'أجّل سناب وتيك توك والمقاطع والأغاني لين يجهز طلبك، لأنها توقف التنبيه'],
+    isOn: 'التنبيه شغّال', isOnS: 'تقدر تقفل الجوال أو تفتح سناب وتيك توك، وبيرن لك أول ما يجهز طلبك',
+    pipOpen: 'افتح النافذة العائمة', pipHint: 'النافذة العائمة مقفلة، افتحها عشان يوصلك التنبيه وأنت في تطبيق ثاني',
+    tipsT: 'عشان توصلك الرنة:', tips: b => ['ارفع صوت الجوال', 'رقمك بيطلع في نافذة صغيرة فوق التطبيقات، لا تقفلها', `خلّ ${b} مفتوح، ولا تقفله من الخلفية`],
     browser: { safari: 'سفاري', chrome: 'كروم', other: 'المتصفح' },
     waT: 'احتياط لو ما وصلك التنبيه', waS: 'لو فتحت سناب أو تيك توك أو قفلت المتصفح، نرسل لك واتساب أول ما يجهز طلبك',
     waPh: 'رقم جوالك 05xxxxxxxx', waSave: 'احفظ رقمي', waOk: n => `بنرسل لك واتساب على <span dir="ltr">${n}</span> لو ما وصلك التنبيه`,
@@ -26,8 +27,9 @@ const L = {
     title: 'Pager', your: 'Your number', getting: 'Getting your number…', lang: 'ع',
     wait: 'Your order is being prepared', waitS: 'Keep this page open. Your phone will ring as soon as your order is ready',
     on: 'Turn on the alert', onS: 'Tap here so your phone rings when your order is ready',
-    isOn: 'Alert is on', isOnS: 'You can lock your phone. It will ring as soon as your order is ready',
-    tipsT: 'So the ring reaches you:', tips: b => ['Turn your volume up', `Keep ${b} open, and please don't close it from the app switcher`, 'Hold off on Snapchat, TikTok, videos and music until your order is ready, as they stop the alert'],
+    isOn: 'Alert is on', isOnS: 'You can lock your phone or open Snapchat and TikTok. It will ring as soon as your order is ready',
+    pipOpen: 'Open the floating window', pipHint: 'The floating window is closed. Open it so the alert reaches you in other apps',
+    tipsT: 'So the ring reaches you:', tips: b => ['Turn your volume up', 'Your number stays in a small floating window over other apps. Please keep it open', `Keep ${b} open, and please don't close it from the app switcher`],
     browser: { safari: 'Safari', chrome: 'Chrome', other: 'your browser' },
     waT: "Backup if the alert doesn't reach you", waS: 'If you open Snapchat or TikTok, or close your browser, we will WhatsApp you as soon as your order is ready',
     waPh: 'Your mobile 05xxxxxxxx', waSave: 'Save my number', waOk: n => `We will WhatsApp you on <span dir="ltr">${n}</span> if the alert doesn't reach you`,
@@ -74,6 +76,7 @@ export function pagerStop() {
   if (!P) return;
   P.unsub?.(); P.unsub = null; P.gone = true;
   release();
+  if (PV) { PV.remove(); PV = null; }
   document.getElementById('pgpill')?.remove();
   document.body.classList.remove('pgready');
   try { P.lock?.release(); } catch (e) { }
@@ -173,9 +176,53 @@ async function poll() {
 // ولما يجهز الطلب نقفز لآخر الملف فيرن. الملف m4a عشان القفز يكون دقيق في الآيفون، وما نبدّل الملف أبداً
 const RING_START = 3600, RING_LEN = 45;
 let KA = null, buzz = null, flash = null, pollT = null, beatT = null;
+
+// ===== النافذة العائمة =====
+// فيديو صغير فيه رقم الزبون يطفو فوق سناب وتيك توك. وهو شغّال تبقى الصفحة صاحية، فنقدر نرن حتى لو تطبيق ثاني أخذ الصوت.
+// الفيديو (p/pip/027.mp4): أول 4 ثواني انتظار، وآخر 4 جاهز يومض. ما ننقله في الصفحة أبداً عشان ما تنقفل النافذة
+let PV = null, RG = null, rgT = null;
+const pipOn = () => !!PV && (PV.webkitPresentationMode === 'picture-in-picture' || document.pictureInPictureElement === PV);
+const alive = () => !!((KA && !KA.paused) || pipOn());
+function pipHold() { let h = document.getElementById('pgpiphold'); if (!h) { h = document.createElement('div'); h.id = 'pgpiphold'; document.body.append(h); } return h; }
+function pipVideo() {
+  const src = `p/pip/${pad3(P.num || P.cur?.num || 1)}.mp4`;
+  if (PV) { if (!PV.src.endsWith(src)) PV.src = src; return PV; }
+  PV = document.createElement('video');
+  PV.muted = true; PV.playsInline = true; PV.preload = 'auto';
+  PV.setAttribute('muted', ''); PV.setAttribute('playsinline', ''); PV.src = src;
+  PV.addEventListener('timeupdate', () => {
+    const r = P?.st === 'ready';
+    if (!r && PV.currentTime >= 3.85) PV.currentTime = 0;
+    else if (r && (PV.currentTime >= 7.85 || PV.currentTime < 4)) PV.currentTime = 4;
+  });
+  PV.addEventListener('ended', () => { PV.currentTime = P?.st === 'ready' ? 4 : 0; PV.play().catch(() => { }); });
+  const onMode = () => {
+    const on = pipOn(); dlog('pip ' + (on ? 'on' : 'off'));
+    document.body.classList.toggle('pgpipon', on);
+    if (!P || P.releasing) return;
+    P.armed = alive(); beat(); paint();
+  };
+  ['webkitpresentationmodechanged', 'enterpictureinpicture', 'leavepictureinpicture'].forEach(e => PV.addEventListener(e, onMode));
+  pipHold().append(PV);
+  return PV;
+}
+// في الآيفون تنفتح بعد ما يشتغل الفيديو وبالطريقة القديمة (webkit)، لأن الطريقة الجديدة ترفض بعد الانتظار
+function openPip() {
+  const v = pipVideo();
+  return v.play().then(() => {
+    if (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')) { if (v.webkitPresentationMode !== 'picture-in-picture') v.webkitSetPresentationMode('picture-in-picture'); dlog('pip webkit'); }
+    else if (v.requestPictureInPicture && document.pictureInPictureEnabled && document.pictureInPictureElement !== v) return v.requestPictureInPicture().then(() => dlog('pip std'));
+  }).catch(e => dlog('pip FAILED ' + e.name));
+}
+function closePip() {
+  if (!PV) return;
+  try { if (PV.webkitPresentationMode === 'picture-in-picture') PV.webkitSetPresentationMode('inline'); else if (document.pictureInPictureElement === PV) document.exitPictureInPicture().catch(() => { }); } catch (e) { }
+  PV.pause();
+  document.body.classList.remove('pgpipon');
+}
 async function beat() {
   if (!P?.cur || !['wait', 'ready'].includes(P.st)) return;
-  try { const { F, db } = await fbFull(); await F.updateDoc(F.doc(db, 'pagers', P.cur.id), { seen: F.serverTimestamp(), alert: !!P.armed }); dlog('beat alert=' + !!P.armed); }
+  try { const { F, db } = await fbFull(); await F.updateDoc(F.doc(db, 'pagers', P.cur.id), { seen: F.serverTimestamp(), alert: alive() }); dlog('beat alert=' + alive()); }
   catch (e) { dlog('beat FAILED ' + (e.code || e.name)); }
 }
 function audio() {
@@ -193,7 +240,7 @@ function audio() {
     if (P.ringing && ++P.loops < 3) KA.currentTime = RING_START; else { P.ringing = false; KA.currentTime = 0; }
     KA.play().catch(() => { });
   });
-  KA.addEventListener('pause', () => { dlog('audio pause t=' + KA.currentTime.toFixed(1)); if (P && P.armed && !P.releasing && !KA.ended) { P.armed = false; beat(); paint(); } });
+  KA.addEventListener('pause', () => { dlog('audio pause t=' + KA.currentTime.toFixed(1) + ' pip=' + pipOn()); if (P && P.armed && !P.releasing && !KA.ended) { P.armed = alive(); beat(); paint(); } });
   KA.addEventListener('playing', () => { if (P && !P.armed && P.wasArmed && !P.releasing && ['wait', 'ready'].includes(P.st)) { P.armed = true; beat(); meta(); paint(); } });
   if (DEBUG) ['play', 'playing', 'seeked', 'waiting', 'stalled', 'ended', 'error'].forEach(e => KA.addEventListener(e, () => dlog('audio ' + e + ' t=' + KA.currentTime.toFixed(1) + (e === 'error' ? ' code=' + KA.error?.code : ''))));
   return KA;
@@ -201,7 +248,14 @@ function audio() {
 async function arm() {
   const a = audio();
   P.releasing = false;
-  try { if (!P.ringing && a.currentTime >= RING_START - 1) a.currentTime = 0; await a.play(); dlog('arm play OK'); } catch (e) { console.warn('pager audio', e); dlog('arm play FAILED ' + e.name); }
+  if (!P.ringing && a.currentTime >= RING_START - 1) a.currentTime = 0;
+  const pHum = a.play(), pPip = openPip();
+  if (!RG) { RG = new Audio('snd/ring.mp3'); RG.preload = 'auto'; RG.loop = true; }
+  RG.muted = true; const pRg = RG.play();
+  try { await pHum; dlog('arm play OK'); } catch (e) { console.warn('pager audio', e); dlog('arm play FAILED ' + e.name); }
+  try { await pRg; RG.pause(); RG.currentTime = 0; dlog('ring2 unlocked'); } catch (e) { dlog('ring2 unlock FAILED ' + e.name); }
+  RG.muted = false;
+  await pPip;
   await wake();
   if (!P.visBound) {
     P.visBound = true;
@@ -209,7 +263,7 @@ async function arm() {
       if (!P) return;
       if (document.visibilityState === 'visible') {
         wake();
-        if (P.wasArmed && !P.armed && ['wait', 'ready'].includes(P.st)) audio().play().then(() => dlog('resumed'), e => dlog('resume FAILED ' + e.name));
+        if (P.wasArmed && KA && KA.paused && ['wait', 'ready'].includes(P.st)) KA.play().then(() => dlog('resumed'), e => dlog('resume FAILED ' + e.name));
         if (P.st === 'ready' && !P.ack && !P.ringing) ring();
       }
       else poll();
@@ -224,7 +278,7 @@ async function arm() {
     } catch (e) { }
   }
   if (navigator.vibrate) navigator.vibrate(60);
-  P.armed = !a.paused; if (P.armed) P.wasArmed = true; meta(); paint(); beat();
+  P.armed = alive(); if (P.armed) P.wasArmed = true; meta(); paint(); beat();
 }
 async function wake() { try { if ('wakeLock' in navigator && !(P.lock && !P.lock.released)) P.lock = await navigator.wakeLock.request('screen'); } catch (e) { } }
 // اسم المقهى ورقم الزبون على شاشة القفل (مكان اسم الأغنية)
@@ -244,8 +298,13 @@ function ring() {
   const a = audio();
   dlog('ring paused=' + a.paused + ' t=' + a.currentTime.toFixed(1));
   P.ringing = true; P.loops = 0;
-  a.currentTime = RING_START;
-  if (a.paused) a.play().catch(() => { });
+  if (PV) PV.currentTime = 4;
+  if (!a.paused || !RG) { a.currentTime = RING_START; if (a.paused) a.play().catch(() => { }); }
+  else {
+    RG.currentTime = 0;
+    RG.play().then(() => dlog('ring2 OK'), e => { dlog('ring2 FAILED ' + e.name); a.currentTime = RING_START; a.play().catch(() => { }); });
+    clearTimeout(rgT); rgT = setTimeout(() => RG && RG.pause(), 40000);
+  }
   clearInterval(buzz); clearInterval(flash);
   if (navigator.vibrate) { navigator.vibrate([400, 200, 400, 200, 400]); buzz = setInterval(() => navigator.vibrate([400, 200, 400, 200, 400]), 2400); }
   let f = false; flash = setInterval(() => { f = !f; document.title = f ? '🔔 ' + t().ready : t().title; }, 900);
@@ -253,6 +312,7 @@ function ring() {
 // يوقف الرنة بس يخلي الهمس شغّال عشان الصفحة تبقى صاحية
 function hush() {
   if (P) P.ringing = false;
+  if (RG) { RG.pause(); clearTimeout(rgT); }
   if (KA && KA.currentTime >= RING_START - 1) KA.currentTime = 0;
   if (buzz) { clearInterval(buzz); buzz = null; try { navigator.vibrate?.(0); } catch (e) { } }
   clearInterval(flash);
@@ -262,6 +322,7 @@ function release() {
   hush();
   clearInterval(pollT); clearInterval(beatT);
   if (KA && P) { P.releasing = true; KA.pause(); P.armed = false; P.wasArmed = false; }
+  closePip();
   meta();
 }
 
@@ -336,6 +397,7 @@ function paint() {
       <div class="led ${st === 'done' || st === 'cancelled' ? 'dim' : ''}" dir="ltr">${ledSVG(num)}</div>
       <h1>${head}</h1><p>${sub}</p>
       ${st === 'wait' ? (P.armed ? `<div class="pgon">${icon('check')}<div><b>${x.isOn}</b><small>${x.isOnS}</small></div></div>
+        ${PV && !pipOn() ? `<div class="pgpipoff"><small>${x.pipHint}</small><button class="btn sm" id="pipbtn">${x.pipOpen}</button></div>` : ''}
         <div class="pgtips"><b>${x.tipsT}</b><ul>${x.tips(browserName()).map(s => `<li>${s}</li>`).join('')}</ul></div>`
         : `<button class="pgarm" id="arm"><span class="bell">🔔</span><span><b>${x.on}</b><small>${x.onS}</small></span></button>`) : ''}
       ${c.waBackup && (st === 'wait' || (st === 'ready' && !P.ack)) ? waHTML() : ''}
@@ -362,6 +424,7 @@ function paint() {
   const $ = s => P.app.querySelector(s);
   $('#lng').onclick = () => { P.lang = P.lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('qrmenu-lang', P.lang); } catch (e) { } paint(); };
   const a = $('#arm'); if (a) a.onclick = arm;
+  const pb = $('#pipbtn'); if (pb) pb.onclick = () => openPip();
   const g = $('#again'); if (g) g.onclick = take;
   const f = $('#fresh'); if (f) f.onclick = () => { P.unsub?.(); hush(); take(); };
   const cm = $('#come'); if (cm) cm.onclick = () => { P.ack = true; hush(); paint(); };
