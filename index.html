@@ -3,36 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>المنيو الإلكتروني</title>
-<meta name="claude:search" content="منيو إلكتروني لمقهيين يفتح من الجوال والكمبيوتر بمسح QR: أقسام وأصناف بالصور والأسعار والسعرات الحرارية ومسببات الحساسية والإضافات. فيه لوحة تحكم لإظهار وإخفاء الأصناف وتعديل الأسعار وتعليم ما نفد وإنشاء رموز QR لكل فرع. Digital QR café menu with an admin panel.">
-<meta name="theme-color" content="#0d7f84">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="app.css" id="css">
-</head>
-<body>
-<div id="app" aria-live="polite"><p class="boot">جاري تحميل المنيو…</p></div>
-<dialog id="sheet" class="sheet" aria-label="تفاصيل الصنف"></dialog>
-<div id="toast" class="toast" role="status" popover="manual"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<meta name="robots" content="noindex">
+<title>المنيو انتقل لجااي</title>
 <script>
-// يجيب رقم آخر نسخة كل مرة، عشان الجوال ما يشغّل كود قديم بعد أي تحديث
-(async () => {
-  const base = document.baseURI, app = new URL('js/app.js', base).href;
-  try {
-    const r = await fetch('version.json', { cache: 'no-store' });
-    const { v, files } = r.ok ? await r.json() : {};
-    if (v && Array.isArray(files) && HTMLScriptElement.supports?.('importmap')) {
-      const imports = {};
-      files.forEach(f => { const u = new URL(f, base).href; imports[u] = u + '?v=' + encodeURIComponent(v); });
-      const m = document.createElement('script'); m.type = 'importmap'; m.textContent = JSON.stringify({ imports });
-      document.head.append(m);
-      document.getElementById('css').href = 'app.css?v=' + encodeURIComponent(v);
-    }
-  } catch (e) { }
-  import(app).catch(() => { const b = document.querySelector('.boot'); if (b) b.textContent = 'ما قدرت أحمّل المنيو، حدّث الصفحة'; });
+// المنيو والطلب من السيارة والبيجر انتقلوا لجااي: نحوّل الروابط والباركودات القديمة للروابط الجديدة
+(function () {
+  var h = decodeURIComponent(location.hash.slice(1)).trim().toLowerCase(), parts = h.split('/'), slug = parts[0], mode = parts[1] || '';
+  var known = { thehbt: 1, mixice: 1 }, to = null;
+  if (h === 'admin') to = 'https://app.jaaay.net/dashboard/menu/';
+  else if (known[slug]) to = 'https://' + slug + '.jaaay.net/' + (mode === 'pager' ? 'pager' : mode === 'car' ? '#car' : '');
+  if (to) location.replace(to);
 })();
 </script>
+<style>
+body{margin:0;font:17px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;background:#f4f5f2;color:#1c2524}
+main{max-width:520px;margin:0 auto;padding:12vh 20px}
+h1{font-size:24px;margin:0 0 8px}p{color:#56615f;margin:0 0 18px}
+a{display:block;background:#fff;border:1px solid #dfe4e1;border-radius:14px;padding:14px 16px;margin:10px 0;color:#0d7f84;text-decoration:none;font-weight:600}
+small{display:block;color:#56615f;font-weight:400}
+</style>
+</head>
+<body>
+<main>
+<h1>المنيو انتقل لرابط جديد</h1>
+<p>اختر الفرع:</p>
+<a href="https://thehbt.jaaay.net/">ذا هبت<small>thehbt.jaaay.net</small></a>
+<a href="https://mixice.jaaay.net/">ميكس آيس<small>mixice.jaaay.net</small></a>
+<p style="margin-top:28px">للموظفين، شاشة الكاشير (الطلبات والبيجر):</p>
+<a href="https://app.jaaay.net/cashier/?c=thehbt">شاشة كاشير ذا هبت</a>
+<a href="https://app.jaaay.net/cashier/?c=mixice">شاشة كاشير ميكس آيس</a>
+</main>
 </body>
 </html>
